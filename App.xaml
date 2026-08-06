@@ -1,0 +1,28 @@
+<prism:PrismApplication x:Class="HoangPhucITToolkit.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:prism="http://prismlibrary.com/"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <materialDesign:BundledTheme BaseTheme="Dark" PrimaryColor="Teal" SecondaryColor="LightBlue" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml" />
+                <ResourceDictionary Source="Resources/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            
+            <!-- Premium Dark Theme Overrides (Slate/Cyan) -->
+            <SolidColorBrush x:Key="MaterialDesignPaper" Color="#261E293B" />
+            <SolidColorBrush x:Key="MaterialDesignBackground" Color="#0F172A" />
+            <SolidColorBrush x:Key="MaterialDesignBody" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="MaterialDesignBodyLight" Color="#94A3B8" />
+            <SolidColorBrush x:Key="MaterialDesignDivider" Color="#334155" />
+            <SolidColorBrush x:Key="MaterialDesignTextBoxBorder" Color="#334155" />
+            <SolidColorBrush x:Key="MaterialDesignToolTipBackground" Color="#0F172A" />
+            
+            <!-- Transparent Black for TextBoxes / Terminal Outputs -->
+            <SolidColorBrush x:Key="MaterialDesignDarkBackground" Color="#33000000" />
+            <SolidColorBrush x:Key="MaterialDesignDarkForeground" Color="#10B981" />
+        </ResourceDictionary>
+    </Application.Resources>
+</prism:PrismApplication>
