@@ -11,6 +11,31 @@ namespace HoangPhucITToolkit
 {
     public partial class App : PrismApplication
     {
+        protected override void OnInitialized()
+        {
+            var loginWindow = new LoginWindow();
+            bool? result = loginWindow.ShowDialog();
+
+            if (result == true)
+            {
+                base.OnInitialized();
+                
+                // Set default view after shell is initialized
+                var regionManager = Container.Resolve<IRegionManager>();
+                regionManager.RequestNavigate("ContentRegion", "SystemInfoView");
+                
+                // Update SelectedNavigationItem so sidebar highlights correctly
+                if (MainWindow.DataContext is ViewModels.MainWindowViewModel vm)
+                {
+                    vm.SelectedNavigationItem = System.Linq.Enumerable.FirstOrDefault(vm.NavigationItems, n => n.ViewName == "SystemInfoView");
+                }
+            }
+            else
+            {
+                Current.Shutdown();
+            }
+        }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             var appData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HoangPhucITToolkit");

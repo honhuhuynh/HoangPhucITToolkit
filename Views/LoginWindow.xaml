@@ -1,0 +1,67 @@
+<Window x:Class="HoangPhucITToolkit.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="Xác thực quản trị viên" Height="380" Width="400"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize">
+    
+    <Border Background="{DynamicResource MaterialDesignPaper}" 
+            CornerRadius="8" 
+            BorderBrush="{DynamicResource PrimaryHueMidBrush}" 
+            BorderThickness="1"
+            Margin="10">
+        
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="10" Opacity="0.5" ShadowDepth="2" />
+        </Border.Effect>
+
+        <Grid Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Close Button -->
+            <Button Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" 
+                    Style="{StaticResource MaterialDesignFlatButton}" 
+                    Padding="0" Width="30" Height="30"
+                    Margin="-16,-16,-16,0" Click="CloseButton_Click">
+                <materialDesign:PackIcon Kind="Close" Width="20" Height="20" Foreground="{DynamicResource MaterialDesignBody}"/>
+            </Button>
+
+            <!-- Logo / Header -->
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,16,0,32">
+                <materialDesign:PackIcon Kind="Security" Width="64" Height="64" HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                <TextBlock Text="Bảo mật Hệ thống" Style="{StaticResource MaterialDesignHeadline5TextBlock}" HorizontalAlignment="Center" Margin="0,16,0,4" FontWeight="Bold"/>
+                <TextBlock Text="Vui lòng nhập mật khẩu IT để tiếp tục" Style="{StaticResource MaterialDesignBody2TextBlock}" Foreground="{DynamicResource MaterialDesignBodyLight}" HorizontalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Error Message -->
+            <TextBlock Grid.Row="2" x:Name="ErrorMessageText" Text="" Foreground="#EF4444" 
+                       HorizontalAlignment="Center" Margin="0,0,0,8" Visibility="Collapsed" />
+
+            <!-- Password Input -->
+            <PasswordBox Grid.Row="3" x:Name="PasswordBox" 
+                         materialDesign:HintAssist.Hint="Mật khẩu"
+                         Style="{StaticResource MaterialDesignFloatingHintPasswordBox}"
+                         FontSize="16" Margin="0,0,0,32"
+                         KeyDown="PasswordBox_KeyDown"/>
+
+            <!-- Action Buttons -->
+            <Button Grid.Row="4" x:Name="LoginButton" Content="ĐĂNG NHẬP" 
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    Height="40" materialDesign:ButtonAssist.CornerRadius="4"
+                    Click="LoginButton_Click"/>
+        </Grid>
+    </Border>
+</Window>
