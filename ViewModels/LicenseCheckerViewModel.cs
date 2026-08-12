@@ -26,6 +26,26 @@ namespace HoangPhucITToolkit.ViewModels
         private string _statusBadgeText = "Chưa kiểm tra";
         public string StatusBadgeText { get => _statusBadgeText; set => SetProperty(ref _statusBadgeText, value); }
 
+        // Office Properties
+        private LicenseInfoModel _officeLicenseInfo = new();
+        public LicenseInfoModel OfficeLicenseInfo { get => _officeLicenseInfo; set => SetProperty(ref _officeLicenseInfo, value); }
+
+        private string _officeStatusBadgeColor = "#9E9E9E";
+        public string OfficeStatusBadgeColor { get => _officeStatusBadgeColor; set => SetProperty(ref _officeStatusBadgeColor, value); }
+
+        private string _officeStatusBadgeText = "Chưa kiểm tra";
+        public string OfficeStatusBadgeText { get => _officeStatusBadgeText; set => SetProperty(ref _officeStatusBadgeText, value); }
+
+        // Autodesk Properties
+        private LicenseInfoModel _autodeskLicenseInfo = new();
+        public LicenseInfoModel AutodeskLicenseInfo { get => _autodeskLicenseInfo; set => SetProperty(ref _autodeskLicenseInfo, value); }
+
+        private string _autodeskStatusBadgeColor = "#9E9E9E";
+        public string AutodeskStatusBadgeColor { get => _autodeskStatusBadgeColor; set => SetProperty(ref _autodeskStatusBadgeColor, value); }
+
+        private string _autodeskStatusBadgeText = "Chưa kiểm tra";
+        public string AutodeskStatusBadgeText { get => _autodeskStatusBadgeText; set => SetProperty(ref _autodeskStatusBadgeText, value); }
+
         private System.Collections.ObjectModel.ObservableCollection<CrackCheckResultModel> _crackCheckResults = new();
         public System.Collections.ObjectModel.ObservableCollection<CrackCheckResultModel> CrackCheckResults
         {
@@ -42,6 +62,7 @@ namespace HoangPhucITToolkit.ViewModels
         public DelegateCommand RefreshCommand { get; }
         public DelegateCommand CopyCommand { get; }
         public DelegateCommand AnalyzeCrackCommand { get; }
+        public DelegateCommand CleanTracesCommand { get; }
 
         public LicenseCheckerViewModel(ILicenseService licenseService, ICrackAnalyzerService crackAnalyzerService)
         {
@@ -50,6 +71,22 @@ namespace HoangPhucITToolkit.ViewModels
             RefreshCommand = new DelegateCommand(async () => await LoadDataAsync());
             CopyCommand = new DelegateCommand(CopyToClipboard);
             AnalyzeCrackCommand = new DelegateCommand(async () => await AnalyzeCrackAsync());
+            CleanTracesCommand = new DelegateCommand(async () => await CleanTracesExecuteAsync());
+        }
+
+        private async Task CleanTracesExecuteAsync()
+        {
+            IsLoading = true;
+            try
+            {
+                await _crackAnalyzerService.CleanTracesAsync();
+                MessageBox.Show("Đã dọn dẹp dấu vết (Powershell History & Registry). Vui lòng quét lại.", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+                await AnalyzeCrackAsync(); // Quét lại để cập nhật UI
+            }
+            finally
+            {
+                IsLoading = false;
+            }
         }
 
         public async Task LoadDataAsync()
@@ -58,8 +95,15 @@ namespace HoangPhucITToolkit.ViewModels
             try
             {
                 LicenseInfo = await _licenseService.GetLicenseInfoAsync();
+                OfficeLicenseInfo = await _licenseService.GetOfficeLicenseInfoAsync();
+                AutodeskLicenseInfo = await _licenseService.GetAutodeskLicenseInfoAsync();
+                
                 LastScanTime = DateTime.Now.ToString("HH:mm:ss dd/MM/yyyy");
-                UpdateBadge(LicenseInfo.Status);
+                
+                UpdateBadge(LicenseInfo.Status, 0); // 0 = Windows
+                UpdateBadge(OfficeLicenseInfo.Status, 1); // 1 = Office
+                UpdateBadge(AutodeskLicenseInfo.Status, 2); // 2 = Autodesk
+                
                 // Also trigger crack analysis
                 await AnalyzeCrackAsync();
             }
@@ -85,6 +129,8 @@ namespace HoangPhucITToolkit.ViewModels
                 if (HasCrack)
                 {
                     CrackResultText = "=> CẢNH BÁO: PHÁT HIỆN MÁY ĐANG DÙNG CRACK (KMS / SCRIPT ONLINE). Bản quyền này sẽ bị từ chối hoặc máy có khả năng đang kết nối đến các máy chủ không an toàn.";
+                    StatusBadgeColor = "#F44336";
+                    StatusBadgeText = "❌ Phát hiện Crack";
                 }
                 else
                 {
@@ -97,26 +143,45 @@ namespace HoangPhucITToolkit.ViewModels
             }
         }
 
-        private void UpdateBadge(LicenseStatus status)
+        private void UpdateBadge(LicenseStatus status, int type)
         {
+            string color;
+            string text;
+
             switch (status)
             {
                 case LicenseStatus.Licensed:
-                    StatusBadgeColor = "#4CAF50";
-                    StatusBadgeText = "✅ Chính hãng";
+                    color = "#4CAF50";
+                    text = "✅ Chính hãng";
                     break;
                 case LicenseStatus.NeedsReview:
-                    StatusBadgeColor = "#FF9800";
-                    StatusBadgeText = "⚠ Cần kiểm tra thêm";
+                    color = "#FF9800";
+                    text = "⚠ Cần kiểm tra thêm";
                     break;
                 case LicenseStatus.Suspicious:
-                    StatusBadgeColor = "#F44336";
-                    StatusBadgeText = "❌ Nghi ngờ không hợp lệ";
+                    color = "#F44336";
+                    text = "❌ Nghi ngờ không hợp lệ";
                     break;
                 default:
-                    StatusBadgeColor = "#9E9E9E";
-                    StatusBadgeText = "❓ Không xác định";
+                    color = "#9E9E9E";
+                    text = "❓ Không xác định";
                     break;
+            }
+
+            if (type == 1) // Office
+            {
+                OfficeStatusBadgeColor = color;
+                OfficeStatusBadgeText = text;
+            }
+            else if (type == 2) // Autodesk
+            {
+                AutodeskStatusBadgeColor = color;
+                AutodeskStatusBadgeText = text;
+            }
+            else // Windows
+            {
+                StatusBadgeColor = color;
+                StatusBadgeText = text;
             }
         }
 

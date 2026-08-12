@@ -33,12 +33,12 @@
             <ItemsControl ItemsSource="{Binding SoftwareList}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <WrapPanel Orientation="Horizontal" />
+                        <UniformGrid Columns="3" IsItemsHost="True" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <materialDesign:Card Width="320" Margin="0,0,16,16" Padding="16" UniformCornerRadius="8" Background="#1E1E1E">
+                        <materialDesign:Card Margin="0,0,16,16" Padding="16" UniformCornerRadius="8" Background="#1E1E1E">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>

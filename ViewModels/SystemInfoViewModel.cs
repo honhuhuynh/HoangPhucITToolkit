@@ -3,6 +3,9 @@ using HoangPhucITToolkit.Services.Interfaces;
 using Prism.Commands;
 using Prism.Mvvm;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 
 namespace HoangPhucITToolkit.ViewModels
@@ -25,11 +28,80 @@ namespace HoangPhucITToolkit.ViewModels
         public DelegateCommand RefreshCommand { get; }
         public DelegateCommand CopyCommand { get; }
 
+        public DelegateCommand<DiskInfo> OpenDiskCommand { get; }
+        public DelegateCommand<DiskInfo> DiskCleanupCommand { get; }
+        public DelegateCommand<DiskInfo> DiskOptimizeCommand { get; }
+        public DelegateCommand<DiskInfo> CheckDiskCommand { get; }
+        public DelegateCommand<DiskInfo> DiskManagementCommand { get; }
+        public DelegateCommand<DiskInfo> FormatDiskCommand { get; }
+
+        [DllImport("shell32.dll")]
+        static extern uint SHFormatDrive(IntPtr hwnd, uint drive, uint fmtID, uint options);
+        const uint SHFMT_ID_DEFAULT = 0xFFFF;
+        const uint SHFMT_OPT_FULL = 1;
+
         public SystemInfoViewModel(ISystemInfoService systemInfoService)
         {
             _systemInfoService = systemInfoService;
             RefreshCommand = new DelegateCommand(async () => await LoadDataAsync());
             CopyCommand = new DelegateCommand(CopyToClipboard);
+
+            OpenDiskCommand = new DelegateCommand<DiskInfo>(d => ExecuteProcess(d?.Letter, null));
+            DiskCleanupCommand = new DelegateCommand<DiskInfo>(d => ExecuteProcess("cleanmgr.exe", $"/d {d?.Letter}"));
+            DiskOptimizeCommand = new DelegateCommand<DiskInfo>(d => ExecuteProcess("dfrgui.exe", null));
+            CheckDiskCommand = new DelegateCommand<DiskInfo>(d => 
+            {
+                if (d == null) return;
+                ExecuteProcess("cmd.exe", $"/k chkdsk {d.Letter}");
+            });
+            DiskManagementCommand = new DelegateCommand<DiskInfo>(d => ExecuteProcess("diskmgmt.msc", null));
+            FormatDiskCommand = new DelegateCommand<DiskInfo>(FormatDisk);
+        }
+
+        private void ExecuteProcess(string fileName, string arguments)
+        {
+            if (string.IsNullOrEmpty(fileName)) return;
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = fileName,
+                    Arguments = arguments ?? string.Empty,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể mở công cụ: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void FormatDisk(DiskInfo disk)
+        {
+            if (disk == null) return;
+
+            if (disk.Letter.StartsWith("C:", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Không thể Format ổ đĩa hệ thống (Ổ C).", "Cảnh báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var result = MessageBox.Show($"CẢNH BÁO: Bạn chuẩn bị Format ổ {disk.Letter}.\nToàn bộ dữ liệu trên ổ đĩa này sẽ bị XÓA VĨNH VIỄN!\n\nBạn có chắc chắn muốn tiếp tục không?", 
+                "Xác nhận Format", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            
+            if (result == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    uint driveIndex = (uint)(char.ToUpper(disk.Letter[0]) - 'A');
+                    // IntPtr.Zero for hwnd, drive index, format ID default, 0 for default options
+                    SHFormatDrive(IntPtr.Zero, driveIndex, SHFMT_ID_DEFAULT, 0);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Lỗi khi gọi hộp thoại Format: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         public async Task LoadDataAsync()

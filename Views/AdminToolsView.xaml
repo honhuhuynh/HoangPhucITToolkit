@@ -555,65 +555,6 @@
                         </materialDesign:Card>
                     </StackPanel>
 
-                    <!-- VPN Route Configuration -->
-                    <materialDesign:Card Grid.Column="2" Margin="8,0,0,0" Padding="16" UniformCornerRadius="8">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <materialDesign:PackIcon Kind="RouterNetwork" Width="24" Height="24" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-                                <TextBlock Text="Định tuyến VPN (Revit Server)" Style="{StaticResource MaterialDesignHeadline6TextBlock}" Margin="8,0,0,0"/>
-                            </StackPanel>
-                            <TextBlock Text="Cấu hình định tuyến tĩnh (Route) đi qua mạng LAN thật." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                            
-                            <Button Command="{Binding LoadRoutesCommand}" Margin="0,0,0,8"
-                                    Style="{StaticResource MaterialDesignOutlinedButton}"
-                                    materialDesign:ButtonAssist.CornerRadius="4" HorizontalAlignment="Left">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="Reload" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Tải danh sách Route" Margin="4,0,0,0"/>
-                                </StackPanel>
-                            </Button>
-
-                            <DataGrid GridLinesVisibility="All" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding RouteList}" SelectedItem="{Binding SelectedRoute}"
-                                      AutoGenerateColumns="False" IsReadOnly="True" Height="200"
-                                      CanUserAddRows="False" SelectionMode="Single" Margin="0,0,0,12"
-                                      materialDesign:DataGridAssist.CellPadding="8,4"
-                                      materialDesign:DataGridAssist.ColumnHeaderPadding="8,4">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Đích đến (Network)" Binding="{Binding NetworkDestination}" Width="150"/>
-                                    <DataGridTextColumn Header="Subnet Mask" Binding="{Binding Netmask}" Width="120"/>
-                                    <DataGridTextColumn Header="Gateway" Binding="{Binding Gateway}" Width="120"/>
-                                    <DataGridTextColumn Header="Loại" Binding="{Binding Type}" Width="80"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox Grid.Column="0" Text="{Binding RevitTargetNetwork}" materialDesign:HintAssist.Hint="Dải IP đích" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
-                                <TextBox Grid.Column="2" Text="{Binding RevitSubnetMask}" materialDesign:HintAssist.Hint="Subnet Mask" Style="{StaticResource MaterialDesignOutlinedTextBox}" />
-                            </Grid>
-
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <Button Command="{Binding AddRevitRouteCommand}" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,8,0" Padding="12,4">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="PlusNetwork" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Thêm Route" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding RemoveRevitRouteCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Foreground="Red" BorderBrush="Red" Padding="12,4">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="MinusNetwork" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Xóa Route" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-
-                            <TextBox Text="{Binding RouteLog}" Style="{StaticResource MaterialDesignOutlinedTextBox}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="100" materialDesign:HintAssist.Hint="Nhật ký thực thi (Log)" FontFamily="Consolas" />
-                        </StackPanel>
-                    </materialDesign:Card>
 
                 </Grid>
             </TabItem>

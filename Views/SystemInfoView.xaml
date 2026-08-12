@@ -129,6 +129,30 @@
                                   Margin="0,12,0,0" CanUserAddRows="False" HorizontalGridLinesBrush="{DynamicResource MaterialDesignDivider}"
                                   materialDesign:DataGridAssist.CellPadding="12,8"
                                   materialDesign:DataGridAssist.ColumnHeaderPadding="12,8">
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Mở ổ đĩa" Command="{Binding OpenDiskCommand}" CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon><materialDesign:PackIcon Kind="FolderOpen"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator/>
+                                    <MenuItem Header="Dọn dẹp rác (Disk Cleanup)" Command="{Binding DiskCleanupCommand}" CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon><materialDesign:PackIcon Kind="Broom"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Chống phân mảnh (Optimize)" Command="{Binding DiskOptimizeCommand}" CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon><materialDesign:PackIcon Kind="Rocket"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Kiểm tra lỗi (Check Disk)" Command="{Binding CheckDiskCommand}" CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon><materialDesign:PackIcon Kind="ShieldCheck"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator/>
+                                    <MenuItem Header="Mở Windows Disk Management" Command="{Binding DiskManagementCommand}" CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon><materialDesign:PackIcon Kind="Server"/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Format (Định dạng)..." Command="{Binding FormatDiskCommand}" CommandParameter="{Binding PlacementTarget.SelectedItem, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon><materialDesign:PackIcon Kind="DeleteForever"/></MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Ổ" Binding="{Binding Letter}" Width="60"/>
                                 <DataGridTextColumn Header="Tổng dung lượng" Binding="{Binding TotalSize}" Width="*"/>

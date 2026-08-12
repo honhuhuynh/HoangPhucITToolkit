@@ -212,5 +212,33 @@ namespace HoangPhucITToolkit.Services
             catch { }
             return result;
         }
+
+        public async Task CleanTracesAsync()
+        {
+            await Task.Run(() =>
+            {
+                // 1. Dọn dẹp PowerShell History
+                try
+                {
+                    var historyFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt");
+                    if (File.Exists(historyFile))
+                    {
+                        File.WriteAllText(historyFile, string.Empty);
+                    }
+                }
+                catch { }
+
+                // 2. Xóa khóa Registry NoGenTicket (cần quyền Admin)
+                try
+                {
+                    using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows NT\CurrentVersion\Software Protection Platform", writable: true);
+                    if (key != null && key.GetValue("NoGenTicket") != null)
+                    {
+                        key.DeleteValue("NoGenTicket");
+                    }
+                }
+                catch { }
+            });
+        }
     }
 }

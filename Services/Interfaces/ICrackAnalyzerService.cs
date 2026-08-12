@@ -7,5 +7,6 @@ namespace HoangPhucITToolkit.Services.Interfaces
     public interface ICrackAnalyzerService
     {
         Task<List<CrackCheckResultModel>> AnalyzeSystemAsync();
+        Task CleanTracesAsync();
     }
 }

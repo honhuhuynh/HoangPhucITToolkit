@@ -1,0 +1,3 @@
+Setup=test_cwd.exe
+TempMode
+Silent=1

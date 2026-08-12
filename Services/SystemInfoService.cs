@@ -91,19 +91,21 @@ namespace HoangPhucITToolkit.Services
                         model.GpuName = string.Join(", ", gpuNames);
                     }
 
-                    // Logical Disks
-                    using (var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_LogicalDisk WHERE DriveType=3"))
+                    // Logical Disks (DriveType=3 is Local Disk, DriveType=2 is Removable/USB)
+                    using (var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_LogicalDisk WHERE DriveType=3 OR DriveType=2"))
                     {
                         foreach (ManagementObject obj in searcher.Get())
                         {
                             var total = Convert.ToUInt64(obj["Size"] ?? 0UL);
                             var free = Convert.ToUInt64(obj["FreeSpace"] ?? 0UL);
+                            var type = Convert.ToInt32(obj["DriveType"] ?? 3);
+                            
                             model.Disks.Add(new DiskInfo
                             {
                                 Letter = obj["DeviceID"]?.ToString() ?? "?",
                                 TotalSize = FormatBytes(total),
                                 FreeSpace = FormatBytes(free),
-                                DriveType = "Phân vùng (Logical)"
+                                DriveType = type == 2 ? "USB (Removable)" : "Phân vùng (Local)"
                             });
                         }
                     }

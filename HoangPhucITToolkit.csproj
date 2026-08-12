@@ -13,6 +13,7 @@
     <Product>Hoang Phuc IT Toolkit</Product>
     <Description>Portable IT System Admin Toolkit</Description>
     <Copyright>Copyright © 2026 Hoang Phuc</Copyright>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
 
   <ItemGroup>

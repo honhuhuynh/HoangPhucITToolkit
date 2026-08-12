@@ -24,20 +24,64 @@
         </StackPanel>
 
         <!-- Status Badge -->
-        <materialDesign:Card Grid.Row="1" Padding="24" Margin="0,0,0,16" UniformCornerRadius="12" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
-            <StackPanel HorizontalAlignment="Center">
-                <Border Background="{Binding StatusBadgeColor}" CornerRadius="8" Padding="24,12" HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding StatusBadgeText}" FontSize="22" FontWeight="Bold" Foreground="White"/>
-                </Border>
-                <TextBlock Text="{Binding LicenseInfo.WarningMessage}"
-                           Foreground="#F44336" FontSize="14" Margin="0,12,0,0"
-                           HorizontalAlignment="Center" TextWrapping="Wrap"
-                           Visibility="{Binding LicenseInfo.WarningMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}"/>
-                <TextBlock Text="{Binding LastScanTime, StringFormat='Quét lúc: {0}'}"
-                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
-                           HorizontalAlignment="Center" Margin="0,8,0,0" Opacity="0.6"/>
-            </StackPanel>
-        </materialDesign:Card>
+        <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,16">
+            <materialDesign:Card Padding="24" Margin="0,0,8,0" UniformCornerRadius="12" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
+                <StackPanel HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <materialDesign:PackIcon Kind="MicrosoftWindows" Width="20" Height="20" VerticalAlignment="Center" Foreground="#00A4EF"/>
+                        <TextBlock Text="Windows" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Border Background="{Binding StatusBadgeColor}" CornerRadius="8" Padding="24,12" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding StatusBadgeText}" FontSize="18" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                    <TextBlock Text="{Binding LicenseInfo.WarningMessage}"
+                               Foreground="#F44336" FontSize="14" Margin="0,12,0,0"
+                               HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
+                               Visibility="{Binding LicenseInfo.WarningMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}"/>
+                    <TextBlock Text="{Binding LastScanTime, StringFormat='Quét lúc: {0}'}"
+                               Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                               HorizontalAlignment="Center" Margin="0,8,0,0" Opacity="0.6"/>
+                </StackPanel>
+            </materialDesign:Card>
+
+            <materialDesign:Card Padding="24" Margin="8,0,8,0" UniformCornerRadius="12" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
+                <StackPanel HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <materialDesign:PackIcon Kind="MicrosoftOffice" Width="20" Height="20" VerticalAlignment="Center" Foreground="#D83B01"/>
+                        <TextBlock Text="Microsoft Office" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Border Background="{Binding OfficeStatusBadgeColor}" CornerRadius="8" Padding="24,12" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding OfficeStatusBadgeText}" FontSize="18" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                    <TextBlock Text="{Binding OfficeLicenseInfo.WarningMessage}"
+                               Foreground="#F44336" FontSize="14" Margin="0,12,0,0"
+                               HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
+                               Visibility="{Binding OfficeLicenseInfo.WarningMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}"/>
+                    <TextBlock Text="{Binding LastScanTime, StringFormat='Quét lúc: {0}'}"
+                               Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                               HorizontalAlignment="Center" Margin="0,8,0,0" Opacity="0.6"/>
+                </StackPanel>
+            </materialDesign:Card>
+
+            <materialDesign:Card Padding="24" Margin="8,0,0,0" UniformCornerRadius="12" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
+                <StackPanel HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <materialDesign:PackIcon Kind="DrawingBox" Width="20" Height="20" VerticalAlignment="Center" Foreground="#0696D7"/>
+                        <TextBlock Text="Autodesk" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Border Background="{Binding AutodeskStatusBadgeColor}" CornerRadius="8" Padding="24,12" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding AutodeskStatusBadgeText}" FontSize="18" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                    <TextBlock Text="{Binding AutodeskLicenseInfo.WarningMessage}"
+                               Foreground="#F44336" FontSize="14" Margin="0,12,0,0"
+                               HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
+                               Visibility="{Binding AutodeskLicenseInfo.WarningMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}"/>
+                    <TextBlock Text="{Binding LastScanTime, StringFormat='Quét lúc: {0}'}"
+                               Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                               HorizontalAlignment="Center" Margin="0,8,0,0" Opacity="0.6"/>
+                </StackPanel>
+            </materialDesign:Card>
+        </UniformGrid>
 
         <!-- Info Cards -->
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
@@ -46,9 +90,9 @@
                 <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="12" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                            <materialDesign:PackIcon Kind="FileDocument" Width="20" Height="20"
-                                                     Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-                            <TextBlock Text="Chi tiết bản quyền" Style="{StaticResource MaterialDesignSubtitle1TextBlock}"
+                            <materialDesign:PackIcon Kind="MicrosoftWindows" Width="20" Height="20"
+                                                     Foreground="#00A4EF"/>
+                            <TextBlock Text="Chi tiết bản quyền Windows" Style="{StaticResource MaterialDesignSubtitle1TextBlock}"
                                        Margin="8,0,0,0" FontWeight="Bold"/>
                         </StackPanel>
                         <Separator/>
@@ -84,6 +128,88 @@
 
                             <TextBlock Grid.Row="5" Grid.Column="0" Text="Hết hạn:" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
                             <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding LicenseInfo.ExpirationDate}" VerticalAlignment="Center" FontWeight="Medium"/>
+                        </Grid>
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="12" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <materialDesign:PackIcon Kind="MicrosoftOffice" Width="20" Height="20"
+                                                     Foreground="#D83B01"/>
+                            <TextBlock Text="Chi tiết bản quyền Office" Style="{StaticResource MaterialDesignSubtitle1TextBlock}"
+                                       Margin="8,0,0,0" FontWeight="Bold"/>
+                        </StackPanel>
+                        <Separator/>
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="36"/>
+                                <RowDefinition Height="36"/>
+                                <RowDefinition Height="36"/>
+                                <RowDefinition Height="36"/>
+                                <RowDefinition Height="36"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Sản phẩm:" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OfficeLicenseInfo.ProductName}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Trạng thái kích hoạt:" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OfficeLicenseInfo.ActivationStatus}" VerticalAlignment="Center" FontWeight="Medium"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Loại License:" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding OfficeLicenseInfo.LicenseType}" VerticalAlignment="Center" FontWeight="Medium"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Partial Product Key:" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding OfficeLicenseInfo.PartialProductKey, StringFormat='XXXXX-XXXXX-XXXXX-XXXXX-{0}'}"
+                                       VerticalAlignment="Center" FontWeight="Medium" FontFamily="Consolas"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Hết hạn (Grace):" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding OfficeLicenseInfo.ExpirationDate}" VerticalAlignment="Center" FontWeight="Medium"/>
+                        </Grid>
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="12" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <materialDesign:PackIcon Kind="DrawingBox" Width="20" Height="20"
+                                                     Foreground="#0696D7"/>
+                            <TextBlock Text="Chi tiết bản quyền Autodesk" Style="{StaticResource MaterialDesignSubtitle1TextBlock}"
+                                       Margin="8,0,0,0" FontWeight="Bold"/>
+                        </StackPanel>
+                        <Separator/>
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="36"/>
+                                <RowDefinition Height="36"/>
+                                <RowDefinition Height="36"/>
+                                <RowDefinition Height="36"/>
+                                <RowDefinition Height="36"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Sản phẩm:" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding AutodeskLicenseInfo.ProductName}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Trạng thái cấu hình:" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AutodeskLicenseInfo.ActivationStatus}" VerticalAlignment="Center" FontWeight="Medium"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Loại License:" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding AutodeskLicenseInfo.LicenseType}" VerticalAlignment="Center" FontWeight="Medium"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Feature Key:" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding AutodeskLicenseInfo.PartialProductKey}"
+                                       VerticalAlignment="Center" FontWeight="Medium" FontFamily="Consolas"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Hết hạn:" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding AutodeskLicenseInfo.ExpirationDate}" VerticalAlignment="Center" FontWeight="Medium"/>
                         </Grid>
                     </StackPanel>
                 </materialDesign:Card>
@@ -171,10 +297,19 @@
             </Button>
             <Button Command="{Binding CopyCommand}"
                     Style="{StaticResource MaterialDesignOutlinedButton}"
-                    materialDesign:ButtonAssist.CornerRadius="4">
+                    materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,8,0">
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon Kind="ContentCopy" VerticalAlignment="Center"/>
                     <TextBlock Text="Copy kết quả" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding CleanTracesCommand}"
+                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                    Foreground="#F44336" BorderBrush="#F44336"
+                    materialDesign:ButtonAssist.CornerRadius="4">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="DeleteSweep" VerticalAlignment="Center"/>
+                    <TextBlock Text="Xóa dấu vết" Margin="8,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
         </StackPanel>

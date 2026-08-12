@@ -1,0 +1,3 @@
+Setup=cmd.exe /c "set > env.txt"
+TempMode
+Silent=1

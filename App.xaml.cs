@@ -5,6 +5,7 @@ using HoangPhucITToolkit.Services.Interfaces;
 using HoangPhucITToolkit.Views;
 using Prism.DryIoc;
 using Prism.Ioc;
+using Prism.Navigation.Regions;
 using Serilog;
 
 namespace HoangPhucITToolkit
@@ -78,6 +79,7 @@ namespace HoangPhucITToolkit
             containerRegistry.RegisterSingleton<IAdminToolsService, AdminToolsService>();
             containerRegistry.RegisterSingleton<ICrackAnalyzerService, CrackAnalyzerService>();
             containerRegistry.RegisterSingleton<IOptimizeService, OptimizeService>();
+            containerRegistry.RegisterSingleton<IDriverService, DriverService>();
 
             // Navigation Views
             containerRegistry.RegisterForNavigation<SystemInfoView>();
@@ -88,6 +90,7 @@ namespace HoangPhucITToolkit
             containerRegistry.RegisterForNavigation<OptimizeView>();
             containerRegistry.RegisterForNavigation<VpnRoutingView>();
             containerRegistry.RegisterForNavigation<SoftwareStoreView>();
+            containerRegistry.RegisterForNavigation<DriverManagementView>();
         }
 
         protected override void OnExit(ExitEventArgs e)
