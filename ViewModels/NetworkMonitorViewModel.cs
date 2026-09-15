@@ -101,10 +101,21 @@ namespace HoangPhucITToolkit.ViewModels
         private void FindActiveNetworkAdapter()
         {
             var interfaces = NetworkInterface.GetAllNetworkInterfaces();
+            
+            // Tìm adapter có cấu hình Gateway (thường là mạng chính ra Internet)
             _activeNic = interfaces.FirstOrDefault(nic => 
                 nic.OperationalStatus == OperationalStatus.Up && 
                 nic.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
-                nic.GetIPv4Statistics().BytesReceived > 0);
+                nic.GetIPProperties().GatewayAddresses.Count > 0);
+
+            // Fallback: nếu không tìm thấy (ví dụ một số VPN), chọn adapter có lưu lượng nhận lớn nhất
+            if (_activeNic == null)
+            {
+                _activeNic = interfaces
+                    .Where(nic => nic.OperationalStatus == OperationalStatus.Up && nic.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+                    .OrderByDescending(nic => nic.GetIPv4Statistics().BytesReceived)
+                    .FirstOrDefault();
+            }
 
             if (_activeNic != null)
             {
