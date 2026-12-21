@@ -1,0 +1,35 @@
+{
+  "host": "0.0.0.0",
+  "port": 8765,
+  "mcp_path": "/mcp/bim-manager",
+  "project_root": "C:\\HP-BIM-MANAGER\\HOANGPHUC-PROJECT",
+  "jobs_root": "C:\\HP-MCP-Gateway\\jobs",
+  "logs_root": "C:\\HP-MCP-Gateway\\logs",
+  "python_bin": "python",
+  "claude_bin": "claude",
+  "claude_model": "",
+  "claude_timeout_seconds": 180,
+  "claude_max_budget_usd": 1.5,
+  "script_timeout_seconds": 60,
+  "max_base64_bytes": 2097152,
+  "allowed_hosts": [
+    "127.0.0.1:*",
+    "localhost:*",
+    "192.168.20.30:*",
+    "hp-revit-01.hoangphuc.bd:*",
+    "ai-skills.hoangphuc.bd",
+    "ai-skills.hoangphuc.bd:*"
+  ],
+  "allowed_ips": [
+    "127.0.0.1",
+    "::1",
+    "192.168.10.0/24",
+    "192.168.20.0/24"
+  ],
+  "tokens": {
+    "CHANGE_ME_TO_RANDOM_LONG_TOKEN_FOR_IT_PILOT": {
+      "label": "IT-HP01-PC-Pilot",
+      "department": "IT-BIM"
+    }
+  }
+}

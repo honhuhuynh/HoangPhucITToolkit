@@ -508,5 +508,215 @@ namespace HoangPhucITToolkit.Services
                 }
             });
         }
+
+        public async Task<string> MeasureLanBandwidthAsync(string targetUncOrIp, IProgress<string> progress)
+        {
+            return await Task.Run(async () =>
+            {
+                var sb = new StringBuilder();
+                void Emit(string line)
+                {
+                    sb.AppendLine(line);
+                    progress?.Report(sb.ToString());
+                }
+
+                Emit("=== ĐO BĂNG THÔNG MẠNG NỘI BỘ (LAN & LINK SPEED) ===");
+                Emit("\n[1] Tốc độ đàm phán vật lý (Link Speed) của các card đang kết nối:");
+
+                try
+                {
+                    var activeNics = NetworkInterface.GetAllNetworkInterfaces()
+                        .Where(n => n.OperationalStatus == OperationalStatus.Up
+                                 && n.NetworkInterfaceType != NetworkInterfaceType.Loopback
+                                 && !n.Description.Contains("Virtual", StringComparison.OrdinalIgnoreCase)
+                                 && !n.Description.Contains("VMware", StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+
+                    foreach (var nic in activeNics)
+                    {
+                        double speedMbps = nic.Speed / 1_000_000.0;
+                        string speedText = speedMbps >= 1000 ? $"{speedMbps / 1000.0:0.##} Gbps" : $"{speedMbps:0.##} Mbps";
+                        string warn = (speedMbps > 0 && speedMbps < 1000) ? "  [!] Cảnh báo: Đang chạy dưới chuẩn 1 Gbps" : "  [OK]";
+                        Emit($"  - {nic.Name} ({nic.Description}): {speedText}{warn}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Emit($"  [!] Không đọc được LinkSpeed: {ex.Message}");
+                }
+
+                string rawTarget = (targetUncOrIp ?? string.Empty).Trim();
+                if (string.IsNullOrWhiteSpace(rawTarget))
+                {
+                    return sb.ToString();
+                }
+
+                string host = rawTarget.StartsWith(@"\\", StringComparison.Ordinal)
+                    ? rawTarget.TrimStart('\\').Split('\\')[0]
+                    : rawTarget;
+
+                Emit($"\n[2] Kiểm tra độ trễ (Ping) & Cổng SMB 445 tới {host}:");
+                try
+                {
+                    using var ping = new Ping();
+                    var latencies = new List<long>();
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var reply = await ping.SendPingAsync(host, 1000);
+                        if (reply.Status == IPStatus.Success)
+                            latencies.Add(reply.RoundtripTime);
+                    }
+                    if (latencies.Count > 0)
+                        Emit($"  - Ping: Thành công {latencies.Count}/4 gói | Trung bình: {latencies.Average():0.0} ms (Min {latencies.Min()} ms, Max {latencies.Max()} ms)");
+                    else
+                        Emit("  - Ping: Không phản hồi (Timeout / Firewall chặn ICMP)");
+                }
+                catch (Exception ex)
+                {
+                    Emit($"  - Ping lỗi: {ex.Message}");
+                }
+
+                bool smbOpen = false;
+                try
+                {
+                    using var tcp = new TcpClient();
+                    var connectTask = tcp.ConnectAsync(host, 445);
+                    if (await Task.WhenAny(connectTask, Task.Delay(1500)) == connectTask && tcp.Connected)
+                        smbOpen = true;
+                }
+                catch { }
+                Emit($"  - Cổng SMB (445): {(smbOpen ? "MỞ (OPEN)" : "ĐÓNG / BỊ CHẶN")}");
+
+                if (!smbOpen)
+                {
+                    Emit("\n[!] Không kết nối được cổng 445 tới đích nên bỏ qua bước đo truyền tệp SMB.");
+                    return sb.ToString();
+                }
+
+                var candidatePaths = new List<string>();
+                if (rawTarget.StartsWith(@"\\", StringComparison.Ordinal))
+                {
+                    candidatePaths.Add(rawTarget);
+                    if (rawTarget.TrimEnd('\\').EndsWith(@"\Users", StringComparison.OrdinalIgnoreCase))
+                    {
+                        candidatePaths.Add(Path.Combine(rawTarget, "Public", "Documents"));
+                        candidatePaths.Add(Path.Combine(rawTarget, "Public"));
+                    }
+                }
+                else
+                {
+                    candidatePaths.Add($@"\\{host}\ProjectHP");
+                    candidatePaths.Add($@"\\{host}\d$");
+                    candidatePaths.Add($@"\\{host}\c$");
+                    candidatePaths.Add($@"\\{host}\Users\Public\Documents");
+                }
+
+                Emit("\n[3] Đo tốc độ truyền tải thực tế qua mạng LAN (SMB):");
+                bool measured = false;
+                foreach (var uncPath in candidatePaths)
+                {
+                    if (!Directory.Exists(uncPath)) continue;
+
+                    string testFile = Path.Combine(uncPath, $"_hp_bw_test_{Guid.NewGuid():N}.tmp");
+                    const int totalBytes = 32 * 1024 * 1024; // 32 MB
+                    byte[] buffer = new byte[1024 * 1024];
+                    new Random().NextBytes(buffer);
+
+                    try
+                    {
+                        var swWrite = Stopwatch.StartNew();
+                        using (var fs = new FileStream(testFile, FileMode.Create, FileAccess.Write, FileShare.None, 1024 * 1024, FileOptions.WriteThrough))
+                        {
+                            for (int i = 0; i < 32; i++)
+                                fs.Write(buffer, 0, buffer.Length);
+                            fs.Flush();
+                        }
+                        swWrite.Stop();
+
+                        double writeMBps = (totalBytes / (1024.0 * 1024.0)) / swWrite.Elapsed.TotalSeconds;
+                        double writeMbps = writeMBps * 8.0;
+                        Emit($"  - Đích đo (Ghi/Đọc): {uncPath}");
+                        Emit($"  - Tốc độ Ghi (Upload LAN):  {writeMBps:0.1} MB/s  ({writeMbps:0.0} Mbps)");
+
+                        var swRead = Stopwatch.StartNew();
+                        using (var fs = new FileStream(testFile, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024))
+                        {
+                            while (fs.Read(buffer, 0, buffer.Length) > 0) { }
+                        }
+                        swRead.Stop();
+
+                        double readMBps = (totalBytes / (1024.0 * 1024.0)) / swRead.Elapsed.TotalSeconds;
+                        double readMbps = readMBps * 8.0;
+                        Emit($"  - Tốc độ Đọc (Download LAN): {readMBps:0.1} MB/s  ({readMbps:0.0} Mbps)");
+
+                        double maxMbps = Math.Max(writeMbps, readMbps);
+                        string verdict = maxMbps >= 500 ? "Đạt chuẩn Gigabit (1 Gbps) rất tốt." :
+                                         maxMbps >= 80 ? "Tương đương chuẩn 100 Mbps (kiểm tra lại dây/cổng nếu kỳ vọng 1 Gbps)." :
+                                                         "Tốc độ thấp (< 80 Mbps) — kiểm tra dây mạng, Wi-Fi hoặc tải máy đích.";
+                        Emit($"  => Đánh giá: {verdict}");
+                        measured = true;
+                        break;
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        // Nếu chỉ có quyền Read-Only, thử đọc tệp mẫu có sẵn (quét tối đa 2 cấp thư mục con)
+                        try
+                        {
+                            var files = new List<FileInfo>();
+                            try
+                            {
+                                files.AddRange(Directory.EnumerateFiles(uncPath, "*", SearchOption.TopDirectoryOnly).Select(f => new FileInfo(f)));
+                                foreach (var sub in Directory.EnumerateDirectories(uncPath).Take(10))
+                                {
+                                    try
+                                    {
+                                        files.AddRange(Directory.EnumerateFiles(sub, "*", SearchOption.TopDirectoryOnly).Select(f => new FileInfo(f)));
+                                    }
+                                    catch { }
+                                }
+                            }
+                            catch { }
+
+                            var sample = files
+                                .Where(fi => fi.Length >= 512 * 1024 && fi.Length <= 64 * 1024 * 1024)
+                                .OrderByDescending(fi => fi.Length)
+                                .FirstOrDefault();
+
+                            if (sample != null)
+                            {
+                                var swRead = Stopwatch.StartNew();
+                                using (var fs = new FileStream(sample.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1024 * 1024))
+                                {
+                                    while (fs.Read(buffer, 0, buffer.Length) > 0) { }
+                                }
+                                swRead.Stop();
+                                double readMBps = (sample.Length / (1024.0 * 1024.0)) / swRead.Elapsed.TotalSeconds;
+                                double readMbps = readMBps * 8.0;
+                                Emit($"  - Đích đo (Chỉ đọc): {uncPath} (tệp mẫu {sample.Name}, {sample.Length / (1024.0 * 1024.0):0.1} MB)");
+                                Emit($"  - Tốc độ Đọc (Download LAN): {readMBps:0.1} MB/s  ({readMbps:0.0} Mbps)");
+                                measured = true;
+                                break;
+                            }
+                        }
+                        catch { }
+                    }
+                    catch (Exception ex)
+                    {
+                        Emit($"  [!] Lỗi khi đo trên {uncPath}: {ex.Message}");
+                    }
+                    finally
+                    {
+                        try { if (File.Exists(testFile)) File.Delete(testFile); } catch { }
+                    }
+                }
+
+                if (!measured)
+                {
+                    Emit("  [!] Không tìm thấy thư mục chia sẻ ghi/đọc được để đo file mẫu. Hãy nhập trực tiếp đường dẫn share (vd: \\\\192.168.20.20\\ProjectHP).");
+                }
+
+                return sb.ToString();
+            });
+        }
     }
 }

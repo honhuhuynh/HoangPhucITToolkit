@@ -11,18 +11,21 @@
                 <ResourceDictionary Source="Resources/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
             
-            <!-- Premium Dark Theme Overrides (Slate/Cyan) -->
-            <SolidColorBrush x:Key="MaterialDesignPaper" Color="#261E293B" />
-            <SolidColorBrush x:Key="MaterialDesignBackground" Color="#0F172A" />
+            <SolidColorBrush x:Key="ToolkitBackgroundBrush" Color="#0B1220" />
+            <SolidColorBrush x:Key="ToolkitSidebarBrush" Color="#101A2B" />
+            <SolidColorBrush x:Key="ToolkitSurfaceBrush" Color="#141F31" />
+            <SolidColorBrush x:Key="ToolkitSurfaceRaisedBrush" Color="#1B2940" />
+            <SolidColorBrush x:Key="ToolkitAccentBrush" Color="#2DD4BF" />
+            <SolidColorBrush x:Key="MaterialDesignPaper" Color="#141F31" />
+            <SolidColorBrush x:Key="MaterialDesignBackground" Color="#0B1220" />
             <SolidColorBrush x:Key="MaterialDesignBody" Color="#F8FAFC" />
             <SolidColorBrush x:Key="MaterialDesignBodyLight" Color="#94A3B8" />
-            <SolidColorBrush x:Key="MaterialDesignDivider" Color="#334155" />
+            <SolidColorBrush x:Key="MaterialDesignDivider" Color="#29384D" />
             <SolidColorBrush x:Key="MaterialDesignTextBoxBorder" Color="#334155" />
-            <SolidColorBrush x:Key="MaterialDesignToolTipBackground" Color="#0F172A" />
+            <SolidColorBrush x:Key="MaterialDesignToolTipBackground" Color="#101A2B" />
             
-            <!-- Transparent Black for TextBoxes / Terminal Outputs -->
-            <SolidColorBrush x:Key="MaterialDesignDarkBackground" Color="#33000000" />
-            <SolidColorBrush x:Key="MaterialDesignDarkForeground" Color="#10B981" />
+            <SolidColorBrush x:Key="MaterialDesignDarkBackground" Color="#0D1727" />
+            <SolidColorBrush x:Key="MaterialDesignDarkForeground" Color="#5EEAD4" />
         </ResourceDictionary>
     </Application.Resources>
 </prism:PrismApplication>

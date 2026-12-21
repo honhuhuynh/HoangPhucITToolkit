@@ -50,15 +50,20 @@ namespace HoangPhucITToolkit
 
             Log.Information("HoangPhucITToolkit started.");
             
+            string crashLogPath = Path.Combine(appData, "Logs", "crash.log");
+
             this.DispatcherUnhandledException += (s, args) => 
             {
-                File.AppendAllText(@"C:\Users\HP\Desktop\TEST antigravity\crash.log", $"[UI Crash] {args.Exception}\n");
+                try { File.AppendAllText(crashLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [UI Crash] {args.Exception}\n"); } catch { }
+                Log.Error(args.Exception, "UI Unhandled Exception");
+                MessageBox.Show($"Đã xảy ra lỗi: {args.Exception.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
                 args.Handled = true;
             };
 
             TaskScheduler.UnobservedTaskException += (s, args) =>
             {
-                File.AppendAllText(@"C:\Users\HP\Desktop\TEST antigravity\crash.log", $"[Task Crash] {args.Exception}\n");
+                try { File.AppendAllText(crashLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [Task Crash] {args.Exception}\n"); } catch { }
+                Log.Error(args.Exception, "Task Unobserved Exception");
                 args.SetObserved();
             };
 
@@ -77,9 +82,17 @@ namespace HoangPhucITToolkit
             containerRegistry.RegisterSingleton<ILicenseService, LicenseService>();
             containerRegistry.RegisterSingleton<INetworkService, NetworkService>();
             containerRegistry.RegisterSingleton<IAdminToolsService, AdminToolsService>();
+            containerRegistry.RegisterSingleton<IUsbStorageControlService, UsbStorageControlService>();
+            containerRegistry.RegisterSingleton<IPreviewFixService, PreviewFixService>();
+            containerRegistry.RegisterSingleton<ICopyCutService, CopyCutService>();
             containerRegistry.RegisterSingleton<ICrackAnalyzerService, CrackAnalyzerService>();
             containerRegistry.RegisterSingleton<IOptimizeService, OptimizeService>();
             containerRegistry.RegisterSingleton<IDriverService, DriverService>();
+            containerRegistry.RegisterSingleton<IKeyboardTesterService, KeyboardTesterService>();
+            containerRegistry.RegisterSingleton<ISmbShareUnlockService, SmbShareUnlockService>();
+            containerRegistry.RegisterSingleton<IBackupRestoreService, BackupRestoreService>();
+            containerRegistry.Register<ViewModels.SmbShareUnlockViewModel>();
+            containerRegistry.Register<Views.SmbShareUnlockWindow>();
 
             // Navigation Views
             containerRegistry.RegisterForNavigation<SystemInfoView>();
@@ -87,10 +100,12 @@ namespace HoangPhucITToolkit
             containerRegistry.RegisterForNavigation<NetworkInfoView>();
             containerRegistry.RegisterForNavigation<NetworkMonitorView>();
             containerRegistry.RegisterForNavigation<AdminToolsView>();
+            containerRegistry.RegisterForNavigation<KeyboardTesterView>();
             containerRegistry.RegisterForNavigation<OptimizeView>();
             containerRegistry.RegisterForNavigation<VpnRoutingView>();
             containerRegistry.RegisterForNavigation<SoftwareStoreView>();
             containerRegistry.RegisterForNavigation<DriverManagementView>();
+            containerRegistry.RegisterForNavigation<BackupRestoreView>();
         }
 
         protected override void OnExit(ExitEventArgs e)

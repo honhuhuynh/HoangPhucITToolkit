@@ -319,10 +319,27 @@ namespace HoangPhucITToolkit.ViewModels
                                     try
                                     {
                                         var glyph = new System.Windows.Media.GlyphTypeface(new Uri(destFile));
-                                        foreach (var val in glyph.FamilyNames.Values)
+                                        var enUS = new System.Globalization.CultureInfo("en-US");
+                                        
+                                        string family = glyph.Win32FamilyNames.ContainsKey(enUS) ? glyph.Win32FamilyNames[enUS] : null;
+                                        if (string.IsNullOrEmpty(family))
                                         {
-                                            fontName = val + " (TrueType)";
-                                            break;
+                                            foreach (var val in glyph.FamilyNames.Values) { family = val; break; }
+                                        }
+                                        
+                                        string face = glyph.Win32FaceNames.ContainsKey(enUS) ? glyph.Win32FaceNames[enUS] : null;
+                                        if (string.IsNullOrEmpty(face))
+                                        {
+                                            foreach (var val in glyph.FaceNames.Values) { face = val; break; }
+                                        }
+                                        
+                                        if (string.IsNullOrEmpty(face) || face.Equals("Regular", StringComparison.OrdinalIgnoreCase) || face.Equals("Normal", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            fontName = $"{family} (TrueType)";
+                                        }
+                                        else
+                                        {
+                                            fontName = $"{family} {face} (TrueType)";
                                         }
                                     }
                                     catch { }

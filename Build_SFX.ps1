@@ -5,42 +5,21 @@ Write-Host "========================================================="
 Write-Host "  TOOLKIT PACKAGER: ĐÓNG GÓI RA 1 FILE .EXE DUY NHẤT"
 Write-Host "========================================================="
 
-Write-Host "`n[1/3] Đang Biên dịch (Build) phần mềm C#..." -ForegroundColor Cyan
-dotnet publish -c Release -r win-x64 --self-contained false -o PublishOutput
+Write-Host "`n[1/2] Đang Biên dịch (Build) phần mềm C#..." -ForegroundColor Cyan
+$dotnetPath = "C:\Users\HP\.dotnet\dotnet.exe"
+if (!(Test-Path $dotnetPath)) { $dotnetPath = "dotnet" }
 
-Write-Host "`n[2/3] Đang Copy các thư mục cài đặt từ ổ H: vào Gói..." -ForegroundColor Cyan
-$destProgramPath = "PublishOutput\05-PROGRAM"
-if (!(Test-Path $destProgramPath)) {
-    New-Item -ItemType Directory -Force -Path $destProgramPath | Out-Null
+& $dotnetPath publish HoangPhucITToolkit.csproj -c Release -r win-x64 --self-contained false -o PublishOutput
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Biên dịch thất bại!" -ForegroundColor Red
+    exit 1
 }
 
-$foldersToCopy = @(
-    "H:\05-PROGRAM\09-Setup May\Tong Hop",
-    "H:\05-PROGRAM\09-Setup May\PDF",
-    "H:\05-PROGRAM\09-Setup May\Font",
-    "H:\05-PROGRAM\06-Autocad"
-)
-
-foreach ($folder in $foldersToCopy) {
-    if (Test-Path $folder) {
-        Write-Host " - Đang copy $folder..."
-        
-        $relativePath = $folder.Substring(3) # Xóa H:\
-        $destPath = Join-Path "PublishOutput" $relativePath
-        
-        $parentDir = Split-Path $destPath
-        if (!(Test-Path $parentDir)) {
-            New-Item -ItemType Directory -Force -Path $parentDir | Out-Null
-        }
-        
-        # WinRAR/Robocopy might be faster, but Copy-Item is native
-        Copy-Item -Path $folder -Destination $parentDir -Recurse -Force
-    } else {
-        Write-Host " - Không tìm thấy $folder. Đã bỏ qua." -ForegroundColor Yellow
-    }
+if (Test-Path "PublishOutput\05-PROGRAM") {
+    Remove-Item "PublishOutput\05-PROGRAM" -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "`n[3/3] Đóng gói thành 1 file SFX (Yêu cầu có WinRAR)..." -ForegroundColor Cyan
+Write-Host "`n[2/2] Đóng gói thành 1 file SFX (Yêu cầu có WinRAR)..." -ForegroundColor Cyan
 $winrarPath = "C:\Program Files\WinRAR\WinRAR.exe"
 if (Test-Path $winrarPath) {
     # Tạo file cấu hình SFX

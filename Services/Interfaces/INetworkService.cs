@@ -9,6 +9,7 @@ namespace HoangPhucITToolkit.Services.Interfaces
         Task<string> PingHostAsync(string host);
         Task RunPingContinuousAsync(string host, Action<string> onOutput, CancellationToken token);
         Task<SpeedtestResultModel> RunSpeedtestAsync();
+        Task<string> MeasureLanBandwidthAsync(string targetUncOrIp, IProgress<string> progress);
         Task<string> ScanSubnetAsync(string baseIp, IProgress<string> progress);
         Task<string> TraceRouteAsync(string host, IProgress<string> progress);
         Task<List<WifiProfileModel>> GetWifiProfilesAsync();

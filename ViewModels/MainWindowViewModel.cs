@@ -47,7 +47,9 @@ namespace HoangPhucITToolkit.ViewModels
                 new NavigationItem { Title = "Mạng / IP", Icon = "Network", ViewName = "NetworkInfoView" },
                 new NavigationItem { Title = "Giám sát Mạng", Icon = "ChartTimelineVariant", ViewName = "NetworkMonitorView" },
                 new NavigationItem { Title = "Định tuyến VPN", Icon = "RouterWireless", ViewName = "VpnRoutingView" },
+                new NavigationItem { Title = "Sao lưu & Phục hồi", Icon = "BackupRestore", ViewName = "BackupRestoreView" },
                 new NavigationItem { Title = "Công cụ Quản trị", Icon = "BriefcaseOutline", ViewName = "AdminToolsView" },
+                new NavigationItem { Title = "Kiểm tra Bàn phím", Icon = "KeyboardOutline", ViewName = "KeyboardTesterView" },
                 new NavigationItem { Title = "Dọn dẹp & Tối ưu", Icon = "Broom", ViewName = "OptimizeView" },
                 new NavigationItem { Title = "Quản lý Driver", Icon = "Memory", ViewName = "DriverManagementView" },
                 new NavigationItem { Title = "Chợ Ứng dụng", Icon = "Store", ViewName = "SoftwareStoreView" }

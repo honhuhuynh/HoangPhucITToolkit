@@ -17,5 +17,6 @@ namespace HoangPhucITToolkit.Services.Interfaces
         void RemoveDevice(string deviceId);
         void BackupDrivers(string destinationPath);
         void RestoreDrivers(string sourcePath);
+        Task<CrashDiagnosisReport> GetCrashAndResetHistoryAsync(int days = 30);
     }
 }

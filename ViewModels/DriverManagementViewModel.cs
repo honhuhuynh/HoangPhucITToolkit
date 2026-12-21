@@ -28,8 +28,30 @@ namespace HoangPhucITToolkit.ViewModels
             set => SetProperty(ref _oemName, value);
         }
 
+        private string _crashDiagnosisSummary = "Bấm 'Quét Tự Reset / BSOD (30 ngày)' để phân tích nguyên nhân sập nguồn, màn hình xanh hoặc treo Driver GPU.";
+        public string CrashDiagnosisSummary
+        {
+            get => _crashDiagnosisSummary;
+            set => SetProperty(ref _crashDiagnosisSummary, value);
+        }
+
+        private string _crashRecommendedActions = "Hướng xử lý cụ thể sẽ hiển thị tại đây sau khi quét.";
+        public string CrashRecommendedActions
+        {
+            get => _crashRecommendedActions;
+            set => SetProperty(ref _crashRecommendedActions, value);
+        }
+
+        private int _selectedDriverTabIndex;
+        public int SelectedDriverTabIndex
+        {
+            get => _selectedDriverTabIndex;
+            set => SetProperty(ref _selectedDriverTabIndex, value);
+        }
+
         public ObservableCollection<ErrorDevice> ErrorDevices { get; } = new();
         public ObservableCollection<OemDriver> OemDrivers { get; } = new();
+        public ObservableCollection<CrashHistoryEntry> CrashHistory { get; } = new();
 
         public DelegateCommand RefreshCommand { get; }
         public DelegateCommand OpenOemToolCommand { get; }
@@ -42,6 +64,8 @@ namespace HoangPhucITToolkit.ViewModels
         public DelegateCommand<ErrorDevice> SearchDriverCommand { get; }
         public DelegateCommand<ErrorDevice> RemoveDeviceCommand { get; }
         public DelegateCommand<OemDriver> RemoveDriverCommand { get; }
+        public DelegateCommand ScanCrashHistoryCommand { get; }
+        public DelegateCommand CopyCrashReportCommand { get; }
 
         public DriverManagementViewModel(IDriverService driverService)
         {
@@ -60,6 +84,8 @@ namespace HoangPhucITToolkit.ViewModels
             SearchDriverCommand = new DelegateCommand<ErrorDevice>(SearchDriver);
             RemoveDeviceCommand = new DelegateCommand<ErrorDevice>(RemoveDevice);
             RemoveDriverCommand = new DelegateCommand<OemDriver>(RemoveDriver);
+            ScanCrashHistoryCommand = new DelegateCommand(async () => await ScanCrashHistoryAsync());
+            CopyCrashReportCommand = new DelegateCommand(CopyCrashReport);
 
             _ = LoadDataAsync();
         }
@@ -146,6 +172,43 @@ namespace HoangPhucITToolkit.ViewModels
                 _driverService.RemoveDriver(driver.PublishedName);
                 MessageBox.Show("Đã gọi lệnh gỡ Driver. Vui lòng làm mới danh sách sau khi thao tác hoàn tất.", "Thông báo");
             }
+        }
+
+        private async Task ScanCrashHistoryAsync()
+        {
+            if (IsLoading) return;
+            IsLoading = true;
+            SelectedDriverTabIndex = 1;
+            CrashDiagnosisSummary = "Đang quét System Event Log (30 ngày), Minidump, nhiệt độ và tương quan nguyên nhân...";
+            CrashRecommendedActions = "Đang tổng hợp hướng xử lý...";
+            try
+            {
+                var report = await _driverService.GetCrashAndResetHistoryAsync(30);
+                CrashDiagnosisSummary = report.DiagnosisSummary;
+                CrashRecommendedActions = report.RecommendedActions;
+                CrashHistory.Clear();
+                foreach (var item in report.Entries) CrashHistory.Add(item);
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+        }
+
+        private void CopyCrashReport()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"=== BAO CAO CHAN DOAN TU RESET / BSOD ({Environment.MachineName}) ===");
+            sb.AppendLine($"Thoi gian quet: {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
+            sb.AppendLine($"Nguyen nhan:\n{CrashDiagnosisSummary}");
+            sb.AppendLine($"\nHuong xu ly:\n{CrashRecommendedActions}");
+            sb.AppendLine();
+            foreach (var c in CrashHistory)
+            {
+                sb.AppendLine($"[{c.TimeText}] [{c.Severity}] {c.Category} (ID={c.EventId}, {c.Source}): {c.Summary}");
+            }
+            Clipboard.SetText(sb.ToString());
+            MessageBox.Show("Đã copy báo cáo chẩn đoán vào Clipboard!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }

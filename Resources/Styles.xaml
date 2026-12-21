@@ -6,16 +6,21 @@
     <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
     <converters:NullOrEmptyToVisibilityConverter x:Key="NullOrEmptyToVisibilityConverter"/>
     <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+    <converters:InverseBooleanConverter x:Key="InvertBooleanConverter"/>
     <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
+    <converters:BooleanToSuccessFailIconConverter x:Key="BooleanToSuccessFailIconConverter"/>
+    <converters:BooleanToSuccessFailBrushConverter x:Key="BooleanToSuccessFailBrushConverter"/>
 
     <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="Background" Value="White" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="16" />
-        <Setter Property="Margin" Value="8" />
+        <Setter Property="Background" Value="{DynamicResource ToolkitSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="18" />
+        <Setter Property="Margin" Value="0,0,0,14" />
         <Setter Property="Effect">
             <Setter.Value>
-                <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.1" />
+                <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.18" />
             </Setter.Value>
         </Setter>
     </Style>

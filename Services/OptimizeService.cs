@@ -22,41 +22,327 @@ namespace HoangPhucITToolkit.Services
         [DllImport("Shell32.dll", CharSet = CharSet.Unicode)]
         static extern uint SHEmptyRecycleBin(IntPtr hwnd, string pszRootPath, RecycleFlags dwFlags);
 
-        public async Task<long> CleanSystemJunkAsync(IProgress<string> progress)
+        public (long Total, long Used, long Free) GetDiskCUsage()
+        {
+            try
+            {
+                var drive = new DriveInfo("C");
+                long total = drive.TotalSize;
+                long free = drive.AvailableFreeSpace;
+                long used = total - free;
+                return (total, used, free);
+            }
+            catch
+            {
+                return (0, 0, 0);
+            }
+        }
+
+        public async Task<Dictionary<string, long>> ScanJunkSizesAsync()
+        {
+            return await Task.Run(() =>
+            {
+                var result = new Dictionary<string, long>();
+                string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string commonAppData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+
+                // 1. user_temp
+                result["user_temp"] = GetDirectorySize(Path.GetTempPath());
+
+                // 2. win_temp
+                result["win_temp"] = GetDirectorySize(@"C:\Windows\Temp");
+
+                // 3. browser_cache
+                long browserSize = 0;
+                var browserPaths = new[]
+                {
+                    Path.Combine(localAppData, @"Google\Chrome\User Data\Default\Cache"),
+                    Path.Combine(localAppData, @"Google\Chrome\User Data\Default\Code Cache"),
+                    Path.Combine(localAppData, @"Microsoft\Edge\User Data\Default\Cache"),
+                    Path.Combine(localAppData, @"Microsoft\Edge\User Data\Default\Code Cache")
+                };
+                foreach (var bp in browserPaths)
+                {
+                    browserSize += GetDirectorySize(bp);
+                }
+                result["browser_cache"] = browserSize;
+
+                // 4. crash_dumps
+                long crashSize = 0;
+                crashSize += GetDirectorySize(Path.Combine(localAppData, "CrashDumps"));
+                crashSize += GetDirectorySize(Path.Combine(commonAppData, @"Microsoft\Windows\WER"));
+                crashSize += GetDirectorySize(Path.Combine(localAppData, @"Microsoft\Windows\WER"));
+                result["crash_dumps"] = crashSize;
+
+                // 5. thumb_cache
+                long thumbSize = 0;
+                string explorerPath = Path.Combine(localAppData, @"Microsoft\Windows\Explorer");
+                if (Directory.Exists(explorerPath))
+                {
+                    try
+                    {
+                        var dir = new DirectoryInfo(explorerPath);
+                        foreach (var f in dir.GetFiles("thumbcache_*.db"))
+                        {
+                            try { thumbSize += f.Length; } catch { }
+                        }
+                    }
+                    catch { }
+                }
+                result["thumb_cache"] = thumbSize;
+
+                // 6. soft_dist
+                result["soft_dist"] = GetDirectorySize(@"C:\Windows\SoftwareDistribution\Download");
+
+                // 7. recycle_bin
+                result["recycle_bin"] = GetDirectorySize(@"C:\$Recycle.Bin");
+
+                return result;
+            });
+        }
+
+        public async Task<long> CleanSelectedJunkAsync(IEnumerable<string> selectedKeys, IProgress<string> progress)
         {
             long totalBytesFreed = 0;
+            var keys = new HashSet<string>(selectedKeys);
 
             await Task.Run(() =>
             {
-                // 1. Clean User Temp
-                string userTemp = Path.GetTempPath();
-                totalBytesFreed += CleanDirectory(userTemp, progress);
+                string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string commonAppData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
 
-                // 2. Clean Windows Temp
-                string winTemp = @"C:\Windows\Temp";
-                totalBytesFreed += CleanDirectory(winTemp, progress);
-
-                // 3. Clean SoftwareDistribution (Windows Update Cache)
-                string swDist = @"C:\Windows\SoftwareDistribution\Download";
-                totalBytesFreed += CleanDirectory(swDist, progress);
-
-                // 4. Empty Recycle Bin
-                try
+                if (keys.Contains("user_temp"))
                 {
-                    progress?.Report("Đang làm sạch Thùng rác (Recycle Bin)...\n");
-                    uint result = SHEmptyRecycleBin(IntPtr.Zero, "", RecycleFlags.SHERB_NOCONFIRMATION | RecycleFlags.SHERB_NOPROGRESSUI | RecycleFlags.SHERB_NOSOUND);
-                    if (result == 0)
-                    {
-                        progress?.Report("[+] Đã dọn sạch thùng rác thành công.\n");
-                    }
+                    string userTemp = Path.GetTempPath();
+                    progress?.Report($"[1] Đang dọn file tạm người dùng (%TEMP%): {userTemp}...\n");
+                    long freed = CleanDirectory(userTemp, progress);
+                    totalBytesFreed += freed;
+                    progress?.Report($"   -> Đã giải phóng: {FormatBytes(freed)}\n");
                 }
-                catch (Exception ex)
+
+                if (keys.Contains("win_temp"))
                 {
-                    progress?.Report($"[-] Lỗi khi dọn thùng rác: {ex.Message}\n");
+                    string winTemp = @"C:\Windows\Temp";
+                    progress?.Report($"[2] Đang dọn file tạm Windows (C:\\Windows\\Temp)...\n");
+                    long freed = CleanDirectory(winTemp, progress);
+                    totalBytesFreed += freed;
+                    progress?.Report($"   -> Đã giải phóng: {FormatBytes(freed)}\n");
+                }
+
+                if (keys.Contains("browser_cache"))
+                {
+                    progress?.Report($"[3] Đang dọn bộ nhớ đệm trình duyệt (Chrome & Edge)...\n");
+                    long browserFreed = 0;
+                    var bPaths = new[]
+                    {
+                        Path.Combine(localAppData, @"Google\Chrome\User Data\Default\Cache"),
+                        Path.Combine(localAppData, @"Google\Chrome\User Data\Default\Code Cache"),
+                        Path.Combine(localAppData, @"Microsoft\Edge\User Data\Default\Cache"),
+                        Path.Combine(localAppData, @"Microsoft\Edge\User Data\Default\Code Cache")
+                    };
+                    foreach (var bp in bPaths)
+                    {
+                        browserFreed += CleanDirectory(bp, progress);
+                    }
+                    totalBytesFreed += browserFreed;
+                    progress?.Report($"   -> Đã giải phóng: {FormatBytes(browserFreed)}\n");
+                }
+
+                if (keys.Contains("crash_dumps"))
+                {
+                    progress?.Report($"[4] Đang dọn Crash Dumps & Windows Error Reports...\n");
+                    long crashFreed = 0;
+                    crashFreed += CleanDirectory(Path.Combine(localAppData, "CrashDumps"), progress);
+                    crashFreed += CleanDirectory(Path.Combine(commonAppData, @"Microsoft\Windows\WER"), progress);
+                    crashFreed += CleanDirectory(Path.Combine(localAppData, @"Microsoft\Windows\WER"), progress);
+                    totalBytesFreed += crashFreed;
+                    progress?.Report($"   -> Đã giải phóng: {FormatBytes(crashFreed)}\n");
+                }
+
+                if (keys.Contains("thumb_cache"))
+                {
+                    progress?.Report($"[5] Đang dọn Thumbnail Cache...\n");
+                    long thumbFreed = 0;
+                    string explorerPath = Path.Combine(localAppData, @"Microsoft\Windows\Explorer");
+                    if (Directory.Exists(explorerPath))
+                    {
+                        try
+                        {
+                            var dir = new DirectoryInfo(explorerPath);
+                            foreach (var f in dir.GetFiles("thumbcache_*.db"))
+                            {
+                                try
+                                {
+                                    long sz = f.Length;
+                                    f.Attributes = FileAttributes.Normal;
+                                    f.Delete();
+                                    thumbFreed += sz;
+                                }
+                                catch { }
+                            }
+                        }
+                        catch { }
+                    }
+                    totalBytesFreed += thumbFreed;
+                    progress?.Report($"   -> Đã giải phóng: {FormatBytes(thumbFreed)}\n");
+                }
+
+                if (keys.Contains("soft_dist"))
+                {
+                    string swDist = @"C:\Windows\SoftwareDistribution\Download";
+                    progress?.Report($"[6] Đang dọn cache cập nhật Windows (SoftwareDistribution)...\n");
+                    long freed = CleanDirectory(swDist, progress);
+                    totalBytesFreed += freed;
+                    progress?.Report($"   -> Đã giải phóng: {FormatBytes(freed)}\n");
+                }
+
+                if (keys.Contains("recycle_bin"))
+                {
+                    try
+                    {
+                        progress?.Report("[7] Đang làm sạch Thùng rác (Recycle Bin)...\n");
+                        uint result = SHEmptyRecycleBin(IntPtr.Zero, "", RecycleFlags.SHERB_NOCONFIRMATION | RecycleFlags.SHERB_NOPROGRESSUI | RecycleFlags.SHERB_NOSOUND);
+                        if (result == 0)
+                        {
+                            progress?.Report("[+] Đã dọn sạch thùng rác thành công.\n");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        progress?.Report($"[-] Lỗi khi dọn thùng rác: {ex.Message}\n");
+                    }
                 }
             });
 
             return totalBytesFreed;
+        }
+
+        public async Task<long> CleanSystemJunkAsync(IProgress<string> progress)
+        {
+            var allKeys = new[] { "user_temp", "win_temp", "browser_cache", "crash_dumps", "thumb_cache", "soft_dist", "recycle_bin" };
+            return await CleanSelectedJunkAsync(allKeys, progress);
+        }
+
+        public async Task<List<FolderUsageModel>> ScanLargeFilesAsync(long minSizeBytes = 300 * 1024 * 1024)
+        {
+            return await Task.Run(() =>
+            {
+                var result = new List<FolderUsageModel>();
+                string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+                var searchDirs = new List<string>
+                {
+                    Path.Combine(userProfile, "Downloads"),
+                    Path.Combine(userProfile, "Desktop"),
+                    Path.Combine(userProfile, "OneDrive", "Tài liệu"),
+                    Path.Combine(userProfile, "Documents"),
+                    Path.Combine(userProfile, "Videos")
+                };
+
+                foreach (var dir in searchDirs)
+                {
+                    if (!Directory.Exists(dir)) continue;
+
+                    try
+                    {
+                        var dirInfo = new DirectoryInfo(dir);
+                        foreach (var file in dirInfo.EnumerateFiles("*", SearchOption.AllDirectories))
+                        {
+                            try
+                            {
+                                if (file.Length >= minSizeBytes)
+                                {
+                                    string ext = file.Extension.TrimStart('.').ToUpper();
+                                    if (string.IsNullOrEmpty(ext)) ext = "FILE";
+
+                                    result.Add(new FolderUsageModel
+                                    {
+                                        FolderName = file.Name,
+                                        Path = file.FullName,
+                                        SizeBytes = file.Length,
+                                        SizeMB = Math.Round(file.Length / 1024.0 / 1024.0, 2),
+                                        FileType = ext
+                                    });
+                                }
+                            }
+                            catch { }
+                        }
+                    }
+                    catch { }
+                }
+
+                return result.OrderByDescending(f => f.SizeBytes).ToList();
+            });
+        }
+
+        public (bool IsOn, long SizeBytes) GetHibernateStatus()
+        {
+            try
+            {
+                string hiberFile = @"C:\hiberfil.sys";
+                if (File.Exists(hiberFile))
+                {
+                    var fi = new FileInfo(hiberFile);
+                    return (true, fi.Length);
+                }
+                return (false, 0);
+            }
+            catch
+            {
+                return (false, 0);
+            }
+        }
+
+        public async Task<bool> ToggleHibernateAsync(bool enable)
+        {
+            return await Task.Run(() =>
+            {
+                try
+                {
+                    var psi = new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = "powercfg.exe",
+                        Arguments = enable ? "-h on" : "-h off",
+                        Verb = "runas",
+                        UseShellExecute = true,
+                        WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
+                    };
+                    var proc = System.Diagnostics.Process.Start(psi);
+                    proc?.WaitForExit();
+                    return true;
+                }
+                catch
+                {
+                    return false;
+                }
+            });
+        }
+
+        public void LaunchCleanmgr()
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "cleanmgr.exe",
+                    Arguments = "/d C",
+                    UseShellExecute = true
+                });
+            }
+            catch { }
+        }
+
+        public void LaunchStorageSense()
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "ms-settings:storagesense",
+                    UseShellExecute = true
+                });
+            }
+            catch { }
         }
 
         private long CleanDirectory(string path, IProgress<string> progress)
@@ -64,31 +350,33 @@ namespace HoangPhucITToolkit.Services
             long freed = 0;
             if (!Directory.Exists(path)) return 0;
             
-            progress?.Report($"Đang quét dọn: {path}...\n");
-            var dirInfo = new DirectoryInfo(path);
-
-            // Xóa file
-            foreach (var file in dirInfo.GetFiles())
+            try
             {
-                try
-                {
-                    long size = file.Length;
-                    file.Delete();
-                    freed += size;
-                }
-                catch { /* Bỏ qua file đang được sử dụng */ }
-            }
+                var dirInfo = new DirectoryInfo(path);
 
-            // Xóa thư mục con
-            foreach (var dir in dirInfo.GetDirectories())
-            {
-                try
+                foreach (var file in dirInfo.GetFiles())
                 {
-                    freed += GetDirectorySize(dir.FullName);
-                    dir.Delete(true);
+                    try
+                    {
+                        long size = file.Length;
+                        file.Attributes = FileAttributes.Normal;
+                        file.Delete();
+                        freed += size;
+                    }
+                    catch { }
                 }
-                catch { /* Bỏ qua thư mục đang được sử dụng */ }
+
+                foreach (var dir in dirInfo.GetDirectories())
+                {
+                    try
+                    {
+                        freed += GetDirectorySize(dir.FullName);
+                        dir.Delete(true);
+                    }
+                    catch { }
+                }
             }
+            catch { }
 
             return freed;
         }
@@ -97,11 +385,16 @@ namespace HoangPhucITToolkit.Services
         {
             try
             {
+                if (!Directory.Exists(path)) return 0;
                 var dirInfo = new DirectoryInfo(path);
                 long size = 0;
                 foreach (var fi in dirInfo.GetFiles("*", SearchOption.AllDirectories))
                 {
-                    size += fi.Length;
+                    try
+                    {
+                        size += fi.Length;
+                    }
+                    catch { }
                 }
                 return size;
             }
@@ -109,6 +402,13 @@ namespace HoangPhucITToolkit.Services
             {
                 return 0;
             }
+        }
+
+        private string FormatBytes(long bytes)
+        {
+            double mb = bytes / 1024.0 / 1024.0;
+            if (mb >= 1024.0) return $"{mb / 1024.0:F2} GB";
+            return $"{mb:F1} MB";
         }
 
         public async Task<List<AppUsageModel>> GetInstalledAppsSizeAsync()
@@ -139,7 +439,6 @@ namespace HoangPhucITToolkit.Services
                                     var version = subKey.GetValue("DisplayVersion") as string ?? "";
                                     var date = subKey.GetValue("InstallDate") as string ?? "";
                                     
-                                    // EstimatedSize is in KB
                                     var sizeKb = subKey.GetValue("EstimatedSize");
                                     double sizeMb = 0;
                                     if (sizeKb != null && sizeKb is int kb)
@@ -198,8 +497,6 @@ namespace HoangPhucITToolkit.Services
                 }
             });
 
-            // Lọc ra các ứng dụng trùng lặp (nếu có) và chỉ lấy app có dung lượng > 0 (hoặc lấy tất cả)
-            // Khuyên dùng: Sắp xếp theo dung lượng giảm dần
             var uniqueApps = apps.GroupBy(a => a.AppName)
                                  .Select(g => g.OrderByDescending(a => a.SizeMB).First())
                                  .OrderByDescending(a => a.SizeMB)
@@ -231,7 +528,9 @@ namespace HoangPhucITToolkit.Services
                         {
                             FolderName = kvp.Key,
                             Path = kvp.Value,
-                            SizeMB = Math.Round(bytes / 1024.0 / 1024.0, 2)
+                            SizeBytes = bytes,
+                            SizeMB = Math.Round(bytes / 1024.0 / 1024.0, 2),
+                            FileType = "Thư mục"
                         });
                     }
                 }
@@ -250,35 +549,50 @@ namespace HoangPhucITToolkit.Services
                 var result = new List<FolderUsageModel>();
                 var dirInfo = new DirectoryInfo(path);
 
-                // Analyze immediate subdirectories
-                foreach (var dir in dirInfo.GetDirectories())
+                try
                 {
-                    long size = GetDirectorySize(dir.FullName);
-                    if (size > 0)
+                    foreach (var dir in dirInfo.GetDirectories())
                     {
-                        result.Add(new FolderUsageModel
+                        try
                         {
-                            FolderName = "[Thư mục] " + dir.Name,
-                            Path = dir.FullName,
-                            SizeMB = Math.Round(size / 1024.0 / 1024.0, 2)
-                        });
+                            long size = GetDirectorySize(dir.FullName);
+                            result.Add(new FolderUsageModel
+                            {
+                                FolderName = "[Thư mục] " + dir.Name,
+                                Path = dir.FullName,
+                                SizeBytes = size,
+                                SizeMB = Math.Round(size / 1024.0 / 1024.0, 2),
+                                FileType = "Thư mục"
+                            });
+                        }
+                        catch { }
                     }
                 }
+                catch { }
 
-                // Analyze immediate files
-                foreach (var file in dirInfo.GetFiles())
+                try
                 {
-                    long size = file.Length;
-                    if (size > 0)
+                    foreach (var file in dirInfo.GetFiles())
                     {
-                        result.Add(new FolderUsageModel
+                        try
                         {
-                            FolderName = "[File] " + file.Name,
-                            Path = file.FullName,
-                            SizeMB = Math.Round(size / 1024.0 / 1024.0, 2)
-                        });
+                            long size = file.Length;
+                            string ext = file.Extension.TrimStart('.').ToUpper();
+                            if (string.IsNullOrEmpty(ext)) ext = "FILE";
+
+                            result.Add(new FolderUsageModel
+                            {
+                                FolderName = "[File] " + file.Name,
+                                Path = file.FullName,
+                                SizeBytes = size,
+                                SizeMB = Math.Round(size / 1024.0 / 1024.0, 2),
+                                FileType = ext
+                            });
+                        }
+                        catch { }
                     }
                 }
+                catch { }
 
                 return result.OrderByDescending(f => f.SizeMB).ToList();
             });
@@ -306,7 +620,7 @@ namespace HoangPhucITToolkit.Services
                     }
                     else
                     {
-                        int firstSpace = cmd.IndexOf(" ");
+                        int firstSpace = cmd.IndexOf(' ');
                         if (firstSpace > 0)
                         {
                             fileName = cmd.Substring(0, firstSpace);
@@ -318,82 +632,62 @@ namespace HoangPhucITToolkit.Services
                     {
                         FileName = fileName,
                         Arguments = arguments,
-                        UseShellExecute = true,
-                        Verb = "runas"
+                        UseShellExecute = true
                     };
-                    
-                    using var process = System.Diagnostics.Process.Start(psi);
-                    if (process != null)
-                    {
-                        process.WaitForExit();
-                        return true;
-                    }
+                    var proc = System.Diagnostics.Process.Start(psi);
+                    proc?.WaitForExit();
+                    return true;
                 }
-                catch { }
-                return false;
+                catch
+                {
+                    return false;
+                }
             });
         }
 
         public async Task<List<string>> FindAppTracesAsync(AppUsageModel app)
         {
             var traces = new List<string>();
-            if (string.IsNullOrWhiteSpace(app.AppName)) return traces;
-            
             await Task.Run(() =>
             {
-                string[] searchDirs = {
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                string appNameClean = app.AppName.Split(' ')[0];
+                if (appNameClean.Length <= 3) return;
+
+                string[] searchDirs = new[]
+                {
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData)
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData))
                 };
-
-                string appNameClean = app.AppName;
-                int idx = appNameClean.IndexOf(" - ");
-                if (idx > 0) appNameClean = appNameClean.Substring(0, idx);
-
-                string[] keywords = new List<string> { appNameClean.Trim(), app.Publisher?.Trim() ?? "" }
-                                    .Where(k => !string.IsNullOrWhiteSpace(k) && k.Length > 2)
-                                    .ToArray();
 
                 foreach (var dir in searchDirs)
                 {
-                    if (!Directory.Exists(dir)) continue;
-                    try
+                    if (Directory.Exists(dir))
                     {
-                        foreach (var subDir in Directory.GetDirectories(dir))
+                        try
                         {
-                            string dirName = Path.GetFileName(subDir);
-                            foreach (var keyword in keywords)
-                            {
-                                if (dirName.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-                                {
-                                    traces.Add(subDir);
-                                    break;
-                                }
-                            }
+                            var matched = Directory.GetDirectories(dir, $"*{appNameClean}*", SearchOption.TopDirectoryOnly);
+                            traces.AddRange(matched);
                         }
+                        catch { }
                     }
-                    catch { }
                 }
             });
-            return traces;
+
+            return traces.Distinct().ToList();
         }
 
-        public async Task DeleteTracesAsync(List<string> paths)
+        public async Task DeleteTracesAsync(List<string> traces)
         {
             await Task.Run(() =>
             {
-                foreach (var path in paths)
+                foreach (var dir in traces)
                 {
                     try
                     {
-                        if (Directory.Exists(path))
+                        if (Directory.Exists(dir))
                         {
-                            Directory.Delete(path, true);
-                        }
-                        else if (File.Exists(path))
-                        {
-                            File.Delete(path);
+                            Directory.Delete(dir, true);
                         }
                     }
                     catch { }

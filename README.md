@@ -26,6 +26,21 @@
   - Chạy `gpupdate /force`
   - Xem danh sách Services (tìm kiếm, restart)
   - Xem phần mềm đã cài đặt
+  - Quản lý drive letter: mô phỏng hoặc gỡ nhiều ký tự (ví dụ `D,E,F`) khỏi This PC và gán lại từng partition; thao tác này chỉ ẩn đường dẫn ổ đĩa, không phải biện pháp chặn truy cập bảo mật và không xóa dữ liệu.
+  - Chặn/mở chặn USB lưu trữ: vô hiệu hóa ổ USB đang kết nối ngay; policy chặn USB mới có hiệu lực sau khi khởi động lại Windows. Không ảnh hưởng bàn phím, chuột hoặc thiết bị USB khác.
+  - Khi mở chặn, khôi phục giá trị policy ban đầu và bật lại những ổ USB mà ứng dụng đã vô hiệu hóa; policy do Domain/Group Policy quản lý có thể ghi đè cấu hình.
+  - Quản lý Windows User Profile: hiển thị danh sách ngay, tính dung lượng file nền theo từng profile và cho phép xóa profile lỗi/không còn dùng trên máy hiện tại; junction/reparse point được bỏ qua khi tính dung lượng. Profile đang nạp, profile hệ thống và đường dẫn ngoài thư mục Users chuẩn được bảo vệ. Xóa profile không xóa tài khoản Domain/AD.
+  - Bật/tắt tài khoản local trên máy hiện tại; chặn tắt user đang chạy Toolkit và quản trị local cuối cùng đang hoạt động. Không tác động tài khoản Domain/AD.
+  - Đặt lại mật khẩu tài khoản local trên máy hiện tại bằng mật khẩu mới nhập hai lần và tuân theo chính sách mật khẩu Windows; không hỗ trợ đổi mật khẩu Domain/AD và không cho đặt mật khẩu trống. Đặt lại mật khẩu không tự bật tài khoản bị tắt.
+
+- **Sửa lỗi 1-Click (Helpdesk):**
+  - Mở khóa File Sharing & Cổng 445 (SMB): Sửa lỗi máy bị tắt share, chặn cổng 445 (khắc phục lỗi HP Drive Opener báo đỏ không mở được ổ đĩa C$, D$).
+  - Tự động kích hoạt các dịch vụ mạng (LanmanServer, Workstation, NetBIOS, Discovery), mở Firewall Port 445/139, chuyển Network Profile sang Private.
+  - Cấu hình Registry `LocalAccountTokenFilterPolicy = 1` và `AutoShareWks = 1` để cho phép tài khoản Local Admin truy cập các ổ đĩa ẩn `C$`, `D$` từ xa qua mạng LAN.
+  - Hỗ trợ mở khóa máy cục bộ (1-Click), mở khóa máy từ xa qua WMI/WinRM trong mạng LAN, xuất file script batch tự động nâng quyền (.bat) để chép qua USB/gửi Zalo, và sao chép lệnh PowerShell 1-dòng mở khóa tức thì.
+  - Sửa lỗi kẹt lệnh in (Print Spooler) & sửa lỗi kết nối máy in LAN (0x0000011b).
+  - Reset card mạng, Flush DNS, khắc phục tàng hình trong LAN (Network Discovery).
+  - Reset Windows Update, đồng bộ thời gian HTTPS, phục hồi hệ thống (SFC/DISM).
 
 - **Tra cứu Domain/AD (Chỉ đọc):**
   - Tra cứu thông tin User AD (tên, phòng ban, email, trạng thái khóa, hết hạn MK)

@@ -5,63 +5,126 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         mc:Ignorable="d"
-        Title="Xác thực quản trị viên" Height="380" Width="400"
+        Title="Xác thực quản trị viên - Hoàng Phúc IT Toolkit" 
+        Height="490" Width="430"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         ResizeMode="NoResize">
-    
-    <Border Background="{DynamicResource MaterialDesignPaper}" 
-            CornerRadius="8" 
-            BorderBrush="{DynamicResource PrimaryHueMidBrush}" 
-            BorderThickness="1"
-            Margin="10">
-        
+
+    <!-- Outer Glow & Solid Border -->
+    <Border Background="#0F172A" 
+            CornerRadius="14" 
+            BorderBrush="#00897B" 
+            BorderThickness="2"
+            Margin="12">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="10" Opacity="0.5" ShadowDepth="2" />
+            <DropShadowEffect BlurRadius="24" Color="#00897B" Opacity="0.4" ShadowDepth="0" />
         </Border.Effect>
 
-        <Grid Margin="24">
+        <Grid Margin="28,20,28,24">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/> <!-- Close Button -->
+                <RowDefinition Height="Auto"/> <!-- Header / Logo -->
+                <RowDefinition Height="Auto"/> <!-- Error Message -->
+                <RowDefinition Height="Auto"/> <!-- Password Input Box -->
+                <RowDefinition Height="Auto"/> <!-- Action Buttons -->
+                <RowDefinition Height="Auto"/> <!-- Quick Hint / Quick Login -->
             </Grid.RowDefinitions>
 
-            <!-- Close Button -->
-            <Button Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" 
-                    Style="{StaticResource MaterialDesignFlatButton}" 
-                    Padding="0" Width="30" Height="30"
-                    Margin="-16,-16,-16,0" Click="CloseButton_Click">
-                <materialDesign:PackIcon Kind="Close" Width="20" Height="20" Foreground="{DynamicResource MaterialDesignBody}"/>
-            </Button>
+            <!-- Row 0: Top Bar & Close Button -->
+            <Grid Grid.Row="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <materialDesign:PackIcon Kind="ShieldCheck" Width="18" Height="18" Foreground="#00897B" VerticalAlignment="Center"/>
+                    <TextBlock Text="XÁC THỰC BẢO MẬT" FontSize="11" FontWeight="Bold" Foreground="#00897B" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Style="{StaticResource MaterialDesignFlatButton}" 
+                        Padding="0" Width="28" Height="28" Click="CloseButton_Click"
+                        ToolTip="Đóng cửa sổ">
+                    <materialDesign:PackIcon Kind="Close" Width="18" Height="18" Foreground="#94A3B8"/>
+                </Button>
+            </Grid>
 
-            <!-- Logo / Header -->
-            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,16,0,32">
-                <materialDesign:PackIcon Kind="Security" Width="64" Height="64" HorizontalAlignment="Center" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-                <TextBlock Text="Bảo mật Hệ thống" Style="{StaticResource MaterialDesignHeadline5TextBlock}" HorizontalAlignment="Center" Margin="0,16,0,4" FontWeight="Bold"/>
-                <TextBlock Text="Vui lòng nhập mật khẩu IT để tiếp tục" Style="{StaticResource MaterialDesignBody2TextBlock}" Foreground="{DynamicResource MaterialDesignBodyLight}" HorizontalAlignment="Center"/>
+            <!-- Row 1: Header / Logo -->
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,16,0,20">
+                <Border Width="68" Height="68" CornerRadius="34" Background="#1E293B" HorizontalAlignment="Center"
+                        BorderBrush="#00897B" BorderThickness="1.5">
+                    <materialDesign:PackIcon Kind="LockCheck" Width="36" Height="36" 
+                                             HorizontalAlignment="Center" VerticalAlignment="Center" 
+                                             Foreground="#00897B"/>
+                </Border>
+                <TextBlock Text="Bảo Mật Hệ Thống" 
+                           FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" 
+                           HorizontalAlignment="Center" Margin="0,12,0,4"/>
+                <TextBlock Text="Vui lòng nhập mật khẩu IT để tiếp tục" 
+                           FontSize="13" Foreground="#94A3B8" HorizontalAlignment="Center"/>
             </StackPanel>
 
-            <!-- Error Message -->
-            <TextBlock Grid.Row="2" x:Name="ErrorMessageText" Text="" Foreground="#EF4444" 
-                       HorizontalAlignment="Center" Margin="0,0,0,8" Visibility="Collapsed" />
+            <!-- Row 2: Error Message Banner -->
+            <Border Grid.Row="2" x:Name="ErrorBanner" Background="#3B1818" CornerRadius="6" 
+                    BorderBrush="#EF4444" BorderThickness="1" Padding="10,6" Margin="0,0,0,14" 
+                    Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <materialDesign:PackIcon Kind="AlertCircleOutline" Width="16" Height="16" Foreground="#EF4444" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ErrorMessageText" Text="Mật khẩu không đúng. Vui lòng thử lại!" 
+                               Foreground="#EF4444" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
 
-            <!-- Password Input -->
-            <PasswordBox Grid.Row="3" x:Name="PasswordBox" 
-                         materialDesign:HintAssist.Hint="Mật khẩu"
-                         Style="{StaticResource MaterialDesignFloatingHintPasswordBox}"
-                         FontSize="16" Margin="0,0,0,32"
-                         KeyDown="PasswordBox_KeyDown"/>
+            <!-- Row 3: Password Input with Reveal Toggle -->
+            <Border Grid.Row="3" Background="#1E293B" CornerRadius="8" BorderBrush="#334155" BorderThickness="1.5" 
+                    Padding="12,4" Margin="0,0,0,18">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-            <!-- Action Buttons -->
-            <Button Grid.Row="4" x:Name="LoginButton" Content="ĐĂNG NHẬP" 
-                    Style="{StaticResource MaterialDesignRaisedButton}"
-                    Height="40" materialDesign:ButtonAssist.CornerRadius="4"
-                    Click="LoginButton_Click"/>
+                    <materialDesign:PackIcon Grid.Column="0" Kind="KeyVariant" Width="20" Height="20" 
+                                             Foreground="#00897B" VerticalAlignment="Center" Margin="0,0,8,0"/>
+
+                    <!-- Masked Password -->
+                    <PasswordBox Grid.Column="1" x:Name="PasswordBox"
+                                 FontSize="15" Foreground="#F8FAFC" Background="Transparent" BorderThickness="0"
+                                 VerticalAlignment="Center" Margin="0,4"
+                                 KeyDown="PasswordBox_KeyDown"/>
+
+                    <!-- Plain Text Password (when eye toggle is on) -->
+                    <TextBox Grid.Column="1" x:Name="PlainTextBox"
+                             FontSize="15" Foreground="#F8FAFC" Background="Transparent" BorderThickness="0"
+                             VerticalAlignment="Center" Margin="0,4" Visibility="Collapsed"
+                             KeyDown="PlainTextBox_KeyDown"/>
+
+                    <!-- Toggle Show/Hide Eye Button -->
+                    <Button Grid.Column="2" x:Name="ToggleEyeButton"
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            Padding="0" Width="28" Height="28" Click="ToggleEyeButton_Click"
+                            ToolTip="Hiện/Ẩn mật khẩu">
+                        <materialDesign:PackIcon x:Name="EyeIcon" Kind="EyeOutline" Width="18" Height="18" Foreground="#94A3B8"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Row 4: Action Buttons -->
+            <StackPanel Grid.Row="4">
+                <!-- Login Button -->
+                <Button x:Name="LoginButton" Content="ĐĂNG NHẬP" 
+                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        Height="42" materialDesign:ButtonAssist.CornerRadius="8"
+                        Background="#00897B" BorderBrush="#00897B"
+                        Foreground="White" FontWeight="Bold" FontSize="14"
+                        Click="LoginButton_Click"/>
+            </StackPanel>
+
+            <!-- Row 5: Hint Footer -->
+            <StackPanel Grid.Row="5" HorizontalAlignment="Center" Margin="0,16,0,0">
+                <TextBlock Text="🔒 Yêu cầu xác thực mật khẩu quản trị IT" 
+                           FontSize="11" Foreground="#64748B" HorizontalAlignment="Center"/>
+            </StackPanel>
+
         </Grid>
     </Border>
 </Window>

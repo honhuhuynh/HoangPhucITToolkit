@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "hp-bim-manager": {
+      "url": "http://192.168.20.30:8765/mcp/bim-manager",
+      "headers": {
+        "Authorization": "Bearer CHANGE_ME_TO_RANDOM_LONG_TOKEN_FOR_IT_PILOT"
+      }
+    }
+  }
+}

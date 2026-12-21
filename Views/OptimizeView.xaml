@@ -10,177 +10,450 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
-            <materialDesign:PackIcon Kind="Broom" Width="32" Height="32" VerticalAlignment="Center"
-                                     Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-            <TextBlock Text="Dọn dẹp &amp; Phân tích Ổ C" Style="{StaticResource MaterialDesignHeadline5TextBlock}"
-                       VerticalAlignment="Center" Margin="12,0,0,0"/>
-        </StackPanel>
+        <!-- TOP CARD: Ổ ĐĨA HỆ THỐNG C: (WINDOWS) GIỐNG DON_DEP_O_C -->
+        <materialDesign:Card Grid.Row="0" Margin="0,0,0,12" Padding="18,14" UniformCornerRadius="8">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <materialDesign:PackIcon Kind="Harddisk" Width="22" Height="22" Foreground="{DynamicResource PrimaryHueMidBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="Ổ ĐĨA HỆ THỐNG C: (WINDOWS)" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" 
+                               FontWeight="Bold" Foreground="{DynamicResource PrimaryHueMidBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
 
-        <TabControl Grid.Row="1" Style="{StaticResource MaterialDesignTabControl}" Margin="0,0,0,8">
-            <!-- TAB DỌN DẸP RÁC -->
-            <TabItem Header="Dọn dẹp nhanh">
+                <!-- Usage Info & Free Badge -->
+                <Grid Margin="0,2,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="{Binding DriveUsageText}" FontSize="13" 
+                               Foreground="{DynamicResource MaterialDesignBody}" VerticalAlignment="Center"/>
+
+                    <Border Grid.Column="1" Background="{Binding DriveFreeBadgeBackground}" CornerRadius="12" Padding="10,3">
+                        <TextBlock Text="{Binding DriveFreeBadgeText}" Foreground="{Binding DriveFreeBadgeForeground}" 
+                                   FontWeight="Bold" FontSize="12" VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+
+                <!-- Disk Usage Progress Bar -->
+                <ProgressBar Value="{Binding DriveUsedPercentage}" Minimum="0" Maximum="100" Height="8" 
+                             Foreground="{Binding DriveProgressBarColor}" Background="#E0E0E0" Margin="0,2,0,0"/>
+            </StackPanel>
+        </materialDesign:Card>
+
+        <!-- MAIN TABS GIỐNG DON_DEP_O_C -->
+        <TabControl Grid.Row="1" Style="{StaticResource MaterialDesignTabControl}" Margin="0,0,0,4">
+            
+            <!-- TAB 1: 🧹 DỌN DẸP AN TOÀN -->
+            <TabItem Header="🧹 Dọn Dẹp An Toàn">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,8,0,0">
-                        <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="8">
+                        <!-- Card danh sách mục rác -->
+                        <materialDesign:Card Margin="0,0,0,12" Padding="16,14" UniformCornerRadius="8">
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                    <materialDesign:PackIcon Kind="DeleteSweep" Width="20" Height="20" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-                                    <TextBlock Text="Dọn dẹp Hệ thống" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" Margin="8,0,0,0" FontWeight="Bold"/>
-                                </StackPanel>
-                                <TextBlock Text="Tự động quét và liệt kê tất cả phần mềm đang cài trên máy. Danh sách sắp xếp giảm dần theo dung lượng để bạn dễ dàng dọn dẹp các ứng dụng nặng." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                                <TextBlock Text="- Thư mục lưu trữ tạm thời của Windows (Temp)" Margin="16,0,0,4"/>
-                                <TextBlock Text="- Thư mục lưu trữ tạm thời của người dùng (%TEMP%)" Margin="16,0,0,4"/>
-                                <TextBlock Text="- Cache tải xuống của Windows Update (SoftwareDistribution)" Margin="16,0,0,4"/>
-                                <TextBlock Text="- Xóa thùng rác (Recycle Bin)" Margin="16,0,0,16"/>
-                                
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Command="{Binding CleanJunkCommand}" Width="150" Style="{StaticResource MaterialDesignRaisedButton}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="Broom" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Bắt đầu dọn" Margin="8,0,0,0"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <ProgressBar IsIndeterminate="True" Width="100" Margin="16,0,0,0" 
-                                                 Visibility="{Binding IsCleaning, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                </StackPanel>
-                                
-                                <TextBox Text="{Binding CleanupOutput}" IsReadOnly="True" FontFamily="Consolas" FontSize="13" 
-                                         TextWrapping="Wrap" AcceptsReturn="True" Height="200" VerticalScrollBarVisibility="Auto" 
-                                         Margin="0,16,0,0" Padding="8" Background="{DynamicResource MaterialDesignPaper}" 
-                                         Foreground="{DynamicResource MaterialDesignBody}"/>
+                                <TextBlock Text="Chọn các mục file rác an toàn để dọn dẹp giải phóng dung lượng:" 
+                                           FontWeight="SemiBold" FontSize="13" Margin="0,0,0,10" Foreground="{DynamicResource MaterialDesignBody}"/>
+
+                                <!-- Danh sách Checkbox từng mục rác -->
+                                <ItemsControl ItemsSource="{Binding JunkItems}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="0,0,0,1" Padding="4,6">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    
+                                                    <StackPanel Grid.Column="0" Orientation="Vertical">
+                                                        <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" 
+                                                                  Content="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                                                        <TextBlock Text="{Binding Description}" FontSize="11" 
+                                                                   Foreground="{DynamicResource MaterialDesignBodyLight}" Margin="30,0,0,0"/>
+                                                    </StackPanel>
+
+                                                    <TextBlock Grid.Column="1" Text="{Binding SizeFormatted}" FontWeight="Bold" FontSize="13" 
+                                                               Foreground="{DynamicResource PrimaryHueMidBrush}" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Action Row: Summary + Buttons -->
+                                <Grid Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="{Binding CleanableSummaryText}" FontWeight="Bold" FontSize="13" 
+                                               Foreground="#2E7D32" VerticalAlignment="Center"/>
+
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Command="{Binding ScanJunkCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" 
+                                                Height="34" Padding="12,0" Margin="0,0,8,0" IsEnabled="{Binding IsScanningJunk, Converter={StaticResource InverseBooleanConverter}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="Refresh" VerticalAlignment="Center" Width="16" Height="16"/>
+                                                <TextBlock Text="Quét Rác" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <Button Command="{Binding CleanSelectedJunkCommand}" Style="{StaticResource MaterialDesignRaisedButton}" 
+                                                Height="34" Padding="14,0" IsEnabled="{Binding IsCleaningJunk, Converter={StaticResource InverseBooleanConverter}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="Flash" VerticalAlignment="Center" Width="16" Height="16"/>
+                                                <TextBlock Text="Dọn Dẹp Ngay" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </materialDesign:Card>
+
+                        <!-- Card Console Log -->
+                        <materialDesign:Card Margin="0,0,0,8" Padding="14,10" UniformCornerRadius="8">
+                            <StackPanel>
+                                <TextBlock Text="Nhật ký dọn dẹp:" FontSize="12" FontWeight="SemiBold" 
+                                           Foreground="{DynamicResource MaterialDesignBodyLight}" Margin="0,0,0,6"/>
+                                <TextBox Text="{Binding CleanupOutput}" IsReadOnly="True" FontFamily="Consolas" FontSize="12" 
+                                         TextWrapping="Wrap" AcceptsReturn="True" Height="160" VerticalScrollBarVisibility="Auto" 
+                                         Background="{DynamicResource MaterialDesignPaper}" Foreground="{DynamicResource MaterialDesignBody}"
+                                         Padding="6" BorderThickness="1" BorderBrush="{DynamicResource MaterialDesignDivider}"/>
                             </StackPanel>
                         </materialDesign:Card>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <!-- TAB PHÂN TÍCH DUNG LƯỢNG -->
-            <TabItem Header="Phân tích Dung lượng">
+            <!-- TAB 2: 🔍 PHÂN TÍCH FILE LỚN & THƯ MỤC -->
+            <TabItem Header="🔍 Phân Tích File Lớn">
                 <Grid Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.5*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="1.5*"/>
-                    </Grid.ColumnDefinitions>
-                    
-                    <!-- Left Column: Installed Apps -->
-                    <materialDesign:Card Grid.Column="0" Padding="16" UniformCornerRadius="8" Margin="0,0,0,8">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            
-                            <StackPanel Grid.Row="0">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                    <materialDesign:PackIcon Kind="GooglePlay" Width="20" Height="20" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-                                    <TextBlock Text="Các phần mềm đã cài đặt (Nặng nhất)" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" Margin="8,0,0,0" FontWeight="Bold"/>
-                                    <ProgressBar IsIndeterminate="True" Width="40" Margin="16,0,0,0" Visibility="{Binding IsAnalyzingApps, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                </StackPanel>
-                                <TextBlock Text="Tự động quét và liệt kê tất cả phần mềm đang cài trên máy. Danh sách sắp xếp giảm dần theo dung lượng để bạn dễ dàng dọn dẹp các ứng dụng nặng." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                            </StackPanel>
-                            
-                            <DataGrid GridLinesVisibility="Horizontal" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" Grid.Row="1" 
-                                      ItemsSource="{Binding InstalledApps}" SelectedItem="{Binding SelectedApp}"
-                                      AutoGenerateColumns="False" IsReadOnly="True" 
-                                      CanUserAddRows="False" HorizontalGridLinesBrush="{DynamicResource MaterialDesignDivider}"
-                                      materialDesign:DataGridAssist.CellPadding="12,8" 
-                                      materialDesign:DataGridAssist.ColumnHeaderPadding="12,8">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Tên phần mềm" Binding="{Binding AppName}" Width="250"/>
-                                    <DataGridTextColumn Header="Nhà phát hành" Binding="{Binding Publisher}" Width="150"/>
-                                    <DataGridTextColumn Header="Dung lượng (MB)" Binding="{Binding SizeMB}" Width="150" SortDirection="Descending"/>
-                                </DataGrid.Columns>
-                                <DataGrid.ContextMenu>
-                                    <ContextMenu>
-                                        <MenuItem Header="Gỡ cài đặt (Uninstall &amp; Deep Clean)" 
-                                                  Command="{Binding PlacementTarget.DataContext.UninstallAppCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Foreground="Red">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="DeleteForever" Foreground="Red"/>
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                    </ContextMenu>
-                                </DataGrid.ContextMenu>
-                            </DataGrid>
-                        </Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Top Navigation & Controls Card -->
+                    <materialDesign:Card Grid.Row="0" Margin="0,0,0,10" Padding="14,10" UniformCornerRadius="8">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="Tìm kiếm các file lớn (> 300 MB) trong máy hoặc phân tích theo thư mục tùy chọn:" 
+                                           FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource MaterialDesignBody}"/>
+
+                                <Button Grid.Column="1" Command="{Binding ScanLargeFilesCommand}" Style="{StaticResource MaterialDesignRaisedButton}" 
+                                        Height="32" Padding="14,0" ToolTip="Tự động quét các file lớn (> 300 MB) trong Downloads, Desktop, Documents, OneDrive">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="FolderSearch" VerticalAlignment="Center" Width="16" Height="16"/>
+                                        <TextBlock Text="Quét File Lớn (> 300 MB)" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <!-- Folder Path Selector Bar -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="0" Command="{Binding GoUpCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" 
+                                        Margin="0,0,6,0" Padding="8,0" Height="36" ToolTip="Lên một cấp thư mục">
+                                    <materialDesign:PackIcon Kind="ArrowUp" Width="18" Height="18"/>
+                                </Button>
+
+                                <!-- Ô hiển thị đường dẫn thư mục rõ ràng, không bị che/cắt chữ -->
+                                <Border Grid.Column="1" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Margin="0,0,6,0" Height="36">
+                                    <TextBox Text="{Binding CustomFolderPath, UpdateSourceTrigger=PropertyChanged}" 
+                                             Background="Transparent" BorderThickness="0" Foreground="#F8FAFC" FontSize="13" FontWeight="Medium"
+                                             Padding="10,0" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+                                </Border>
+
+                                <Button Grid.Column="2" Command="{Binding BrowseFolderCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" 
+                                        Margin="0,0,6,0" Padding="10,0" Height="36" ToolTip="Chọn thư mục khác">
+                                    <materialDesign:PackIcon Kind="DotsHorizontal" Width="18" Height="18"/>
+                                </Button>
+
+                                <Button Grid.Column="3" Command="{Binding AnalyzeCustomFolderCommand}" Style="{StaticResource MaterialDesignRaisedButton}" 
+                                        Padding="14,0" Height="36">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Magnify" VerticalAlignment="Center" Width="16" Height="16"/>
+                                        <TextBlock Text="Quét Thư Mục" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
                     </materialDesign:Card>
 
-                    <!-- Resizer (GridSplitter) -->
-                    <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" Margin="2,0"/>
+                    <!-- DataGrid with Multi-select Checkboxes -->
+                    <materialDesign:Card Grid.Row="1" Margin="0,0,0,8" Padding="4" UniformCornerRadius="8">
+                        <DataGrid GridLinesVisibility="Horizontal" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" 
+                                  ItemsSource="{Binding LargeFolders}" SelectedItem="{Binding SelectedFolder}" 
+                                  SelectionMode="Extended" AutoGenerateColumns="False" IsReadOnly="False" 
+                                  CanUserAddRows="False" materialDesign:DataGridAssist.CellPadding="8,6" 
+                                  materialDesign:DataGridAssist.ColumnHeaderPadding="8,6"
+                                  HorizontalGridLinesBrush="{DynamicResource MaterialDesignDivider}"
+                                  MouseDoubleClick="DataGrid_MouseDoubleClick"
+                                  PreviewMouseRightButtonDown="DataGrid_PreviewMouseRightButtonDown">
+                            <DataGrid.Columns>
+                                <!-- Checkbox Column -->
+                                <DataGridTemplateColumn Width="48" CanUserResize="False">
+                                    <DataGridTemplateColumn.Header>
+                                        <TextBlock Text="Chọn" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold"/>
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" 
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
 
-                    <!-- Right Column: User Folders -->
-                    <materialDesign:Card Grid.Column="2" Padding="16" UniformCornerRadius="8" Margin="0,0,0,8">
+                                <!-- File / Folder Name Column -->
+                                <DataGridTextColumn Header="Tên Tập Tin / Thư Mục" Binding="{Binding FolderName}" Width="2.5*" IsReadOnly="True" FontWeight="SemiBold"/>
+
+                                <!-- Size Column -->
+                                <DataGridTextColumn Header="Dung Lượng" Binding="{Binding SizeDisplay}" Width="120" IsReadOnly="True" SortDirection="Descending"/>
+
+                                <!-- File Type Column -->
+                                <DataGridTextColumn Header="Định Dạng" Binding="{Binding FileType}" Width="90" IsReadOnly="True"/>
+
+                                <!-- Path Column -->
+                                <DataGridTextColumn Header="Đường Dẫn Chi Tiết" Binding="{Binding Path}" Width="3.5*" IsReadOnly="True"/>
+                            </DataGrid.Columns>
+
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Mở vị trí (Open File Location)" 
+                                              Command="{Binding PlacementTarget.DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon>
+                                            <materialDesign:PackIcon Kind="FolderOpen"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator/>
+                                    <MenuItem Header="Xóa các mục đã chọn (Delete)" 
+                                              Command="{Binding PlacementTarget.DataContext.DeleteFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Foreground="Red">
+                                        <MenuItem.Icon>
+                                            <materialDesign:PackIcon Kind="Delete" Foreground="Red"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                        </DataGrid>
+                    </materialDesign:Card>
+
+                    <!-- Bottom Multi-select Action Bar -->
+                    <materialDesign:Card Grid.Row="2" Padding="12,8" UniformCornerRadius="8">
                         <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            
-                            <StackPanel Grid.Row="0">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                    <materialDesign:PackIcon Kind="FolderSearchOutline" Width="20" Height="20" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
-                                    <TextBlock Text="Phân tích thư mục" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" Margin="8,0,0,0" FontWeight="Bold"/>
-                                    <ProgressBar IsIndeterminate="True" Width="40" Margin="16,0,0,0" Visibility="{Binding IsAnalyzingFolders, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                </StackPanel>
-                                <TextBlock Text="Chọn thư mục bất kỳ để phân tích dung lượng các thư mục con và file bên trong nó." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                                
-                                <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Command="{Binding SelectAllFoldersCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" 
+                                        Height="30" Padding="8,0" Margin="0,0,6,0" ToolTip="Tích chọn tất cả các mục">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="SelectAll" VerticalAlignment="Center" Width="14" Height="14"/>
+                                        <TextBlock Text="Chọn Tất Cả (Ctrl+A)" Margin="4,0,0,0" FontSize="11" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding DeselectAllFoldersCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" 
+                                        Height="30" Padding="8,0" Margin="0,0,12,0" ToolTip="Bỏ chọn tất cả">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="SelectOff" VerticalAlignment="Center" Width="14" Height="14"/>
+                                        <TextBlock Text="Bỏ Chọn" Margin="4,0,0,0" FontSize="11" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <TextBlock VerticalAlignment="Center" FontSize="12">
+                                    <Run Text="Đã chọn: " Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                                    <Run Text="{Binding SelectedItemsCount}" FontWeight="Bold" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                                    <Run Text=" mục | Tổng dung lượng chọn: " Foreground="{DynamicResource MaterialDesignBodyLight}"/>
+                                    <Run Text="{Binding SelectedItemsTotalSizeText}" FontWeight="Bold" Foreground="#2E7D32"/>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Command="{Binding OpenFolderCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" 
+                                        Height="32" Padding="10,0" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="FolderOpen" VerticalAlignment="Center" Width="16" Height="16"/>
+                                        <TextBlock Text="Mở Thư Mục Chứa" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding DeleteFolderCommand}" Style="{StaticResource MaterialDesignRaisedButton}" 
+                                        Background="#D32F2F" BorderBrush="#D32F2F" Foreground="White"
+                                        Height="32" Padding="12,0" ToolTip="Xóa vĩnh viễn các mục đã tích chọn">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="DeleteForever" VerticalAlignment="Center" Width="16" Height="16"/>
+                                        <TextBlock Text="Xóa Đã Chọn" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </materialDesign:Card>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 3: ⚙️ TỐI ƯU HỆ THỐNG -->
+            <TabItem Header="⚙️ Tối Ưu Hệ Thống">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,8,0,0">
+                        
+                        <!-- Card 1: Hiberfil.sys -->
+                        <materialDesign:Card Margin="0,0,0,12" Padding="18,16" UniformCornerRadius="8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="1. Tối Ưu File Ngủ Đông (hiberfil.sys)" FontWeight="Bold" FontSize="14" 
+                                           Foreground="{DynamicResource MaterialDesignBody}" Margin="0,0,0,6"/>
+
+                                <TextBlock Grid.Row="1" Text="File hiberfil.sys lưu trạng thái RAM khi máy tính ngủ đông (Hibernate). Nếu Anh chỉ dùng Sleep hoặc Shutdown bình thường, tắt chế độ này sẽ giải phóng ngay nhiều GB dung lượng ổ C." 
+                                           FontSize="12" Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                                <Grid Grid.Row="2">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Command="{Binding GoUpCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" Padding="8,4" ToolTip="Lên một cấp thư mục">
-                                        <materialDesign:PackIcon Kind="ArrowUp"/>
-                                    </Button>
-                                    <TextBox Grid.Column="1" Text="{Binding CustomFolderPath, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Đường dẫn thư mục" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,0,8,0"/>
-                                    <Button Grid.Column="2" Command="{Binding BrowseFolderCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" Padding="8,4">
-                                        <materialDesign:PackIcon Kind="DotsHorizontal"/>
-                                    </Button>
-                                    <Button Grid.Column="3" Command="{Binding AnalyzeCustomFolderCommand}" Style="{StaticResource MaterialDesignRaisedButton}" Padding="12,4">
+
+                                    <TextBlock Grid.Column="0" Text="{Binding HibernateStatusText}" Foreground="{Binding HibernateStatusForeground}" 
+                                               FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
+
+                                    <Button Grid.Column="1" Command="{Binding ToggleHibernateCommand}" 
+                                            Background="{Binding HibernateButtonBackground}" BorderBrush="{Binding HibernateButtonBackground}" 
+                                            Foreground="White" Style="{StaticResource MaterialDesignRaisedButton}" Height="34" Padding="14,0">
                                         <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="Magnify" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Quét" Margin="4,0,0,0" VerticalAlignment="Center"/>
+                                            <materialDesign:PackIcon Kind="PowerPlug" VerticalAlignment="Center" Width="16" Height="16"/>
+                                            <TextBlock Text="{Binding HibernateButtonText}" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </Button>
                                 </Grid>
-                            </StackPanel>
-                            
-                            <DataGrid GridLinesVisibility="All" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" Grid.Row="1" ItemsSource="{Binding LargeFolders}" SelectedItem="{Binding SelectedFolder}" AutoGenerateColumns="False" IsReadOnly="True" 
-                                      CanUserAddRows="False" materialDesign:DataGridAssist.CellPadding="8,4" 
-                                      materialDesign:DataGridAssist.ColumnHeaderPadding="8,4"
-                                      MouseDoubleClick="DataGrid_MouseDoubleClick"
-                                      PreviewMouseRightButtonDown="DataGrid_PreviewMouseRightButtonDown">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Thư mục" Binding="{Binding FolderName}" Width="Auto"/>
-                                    <DataGridTextColumn Header="Dung lượng (MB)" Binding="{Binding SizeMB}" Width="*"/>
-                                </DataGrid.Columns>
-                                <DataGrid.ContextMenu>
-                                    <ContextMenu>
-                                        <MenuItem Header="Mở vị trí (Open File Location)" 
-                                                  Command="{Binding PlacementTarget.DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="FolderOpen"/>
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                        <Separator/>
-                                        <MenuItem Header="Xóa vĩnh viễn (Delete)" 
-                                                  Command="{Binding PlacementTarget.DataContext.DeleteFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Foreground="Red">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="Delete" Foreground="Red"/>
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                    </ContextMenu>
-                                </DataGrid.ContextMenu>
-                            </DataGrid>
+                            </Grid>
+                        </materialDesign:Card>
+
+                        <!-- Card 2: Disk Cleanup (cleanmgr.exe) -->
+                        <materialDesign:Card Margin="0,0,0,12" Padding="18,16" UniformCornerRadius="8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="2. Công Cụ Disk Cleanup (cleanmgr.exe) Chuyên Sâu" FontWeight="Bold" FontSize="14" 
+                                           Foreground="{DynamicResource MaterialDesignBody}" Margin="0,0,0,6"/>
+
+                                <TextBlock Grid.Row="1" Text="Mở công cụ dọn dẹp hệ thống chính thức của Microsoft Windows với quyền Quản trị viên để dọn các bản cập nhật Windows cũ (Windows Update Cleanup, Previous Installations / Windows.old)." 
+                                           FontSize="12" Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                                <Button Grid.Row="2" Command="{Binding LaunchCleanmgrCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" 
+                                        HorizontalAlignment="Right" Height="34" Padding="14,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="ApplicationSettings" VerticalAlignment="Center" Width="16" Height="16"/>
+                                        <TextBlock Text="Mở Disk Cleanup Hệ Thống" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </materialDesign:Card>
+
+                        <!-- Card 3: Windows Storage Sense -->
+                        <materialDesign:Card Margin="0,0,0,8" Padding="18,16" UniformCornerRadius="8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="3. Cài Đặt Lưu Trữ Tự Động (Windows Storage Sense)" FontWeight="Bold" FontSize="14" 
+                                           Foreground="{DynamicResource MaterialDesignBody}" Margin="0,0,0,6"/>
+
+                                <TextBlock Grid.Row="1" Text="Mở trang cài đặt Storage của Windows để cấu hình tính năng tự động dọn rác định kỳ mỗi tuần hoặc khi ổ đĩa bị đầy." 
+                                           FontSize="12" Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                                <Button Grid.Row="2" Command="{Binding LaunchStorageSenseCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" 
+                                        HorizontalAlignment="Right" Height="34" Padding="14,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="CogOutline" VerticalAlignment="Center" Width="16" Height="16"/>
+                                        <TextBlock Text="Mở Cài Đặt Lưu Trữ Windows" Margin="6,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </materialDesign:Card>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 4: 📦 PHẦN MỀM ĐÃ CÀI -->
+            <TabItem Header="📦 Phần Mềm Đã Cài">
+                <Grid Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <materialDesign:Card Grid.Row="0" Margin="0,0,0,10" Padding="14,10" UniformCornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Quét và liệt kê tất cả phần mềm đang cài trên máy sắp xếp giảm dần theo dung lượng để bạn gỡ cài đặt sạch sẽ." 
+                                       FontSize="12" Foreground="{DynamicResource MaterialDesignBodyLight}" VerticalAlignment="Center"/>
+
+                            <Button Grid.Column="1" Command="{Binding AnalyzeAppsCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" 
+                                    Height="32" Padding="12,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Refresh" VerticalAlignment="Center" Width="16" Height="16"/>
+                                    <TextBlock Text="Làm Mới Danh Sách" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </Grid>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Grid.Row="1" Margin="0,0,0,8" Padding="4" UniformCornerRadius="8">
+                        <DataGrid GridLinesVisibility="Horizontal" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" 
+                                  ItemsSource="{Binding InstalledApps}" SelectedItem="{Binding SelectedApp}"
+                                  AutoGenerateColumns="False" IsReadOnly="True" 
+                                  CanUserAddRows="False" HorizontalGridLinesBrush="{DynamicResource MaterialDesignDivider}"
+                                  materialDesign:DataGridAssist.CellPadding="10,6" 
+                                  materialDesign:DataGridAssist.ColumnHeaderPadding="10,6">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Tên phần mềm" Binding="{Binding AppName}" Width="2.5*" FontWeight="SemiBold"/>
+                                <DataGridTextColumn Header="Nhà phát hành" Binding="{Binding Publisher}" Width="1.5*"/>
+                                <DataGridTextColumn Header="Dung lượng (MB)" Binding="{Binding SizeMB}" Width="130" SortDirection="Descending"/>
+                            </DataGrid.Columns>
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Gỡ cài đặt (Uninstall &amp; Deep Clean)" 
+                                              Command="{Binding PlacementTarget.DataContext.UninstallAppCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Foreground="Red">
+                                        <MenuItem.Icon>
+                                            <materialDesign:PackIcon Kind="DeleteForever" Foreground="Red"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                        </DataGrid>
                     </materialDesign:Card>
                 </Grid>
             </TabItem>
         </TabControl>
     </Grid>
 </UserControl>
-

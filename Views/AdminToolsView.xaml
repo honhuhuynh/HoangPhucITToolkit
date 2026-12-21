@@ -96,6 +96,73 @@
                             </StackPanel>
                         </materialDesign:Card>
 
+                        <!-- USB storage access control -->
+                        <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="8">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <materialDesign:PackIcon Kind="Usb" Width="20" Height="20" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                                    <TextBlock Text="Chặn / mở chặn USB lưu trữ" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" Margin="8,0,0,0" FontWeight="Bold"/>
+                                </StackPanel>
+                                <Separator/>
+                                <TextBlock Text="{Binding UsbStorageStatus}" Margin="0,12,0,8" FontWeight="SemiBold"/>
+                                <TextBlock Text="Chỉ áp dụng cho USB lưu trữ (ổ USB); không ảnh hưởng bàn phím, chuột hoặc thiết bị USB khác. Ổ đang cắm được vô hiệu hóa ngay; USB mới được policy chặn sau khi khởi động lại Windows. Domain/Group Policy có thể ghi đè thiết lập này."
+                                           Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Command="{Binding BlockUsbStorageCommand}" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,8,0"
+                                            materialDesign:ButtonAssist.CornerRadius="4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Lock" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Chặn USB lưu trữ" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding UnblockUsbStorageCommand}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                            materialDesign:ButtonAssist.CornerRadius="4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="LockOpen" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Mở chặn / khôi phục" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </materialDesign:Card>
+
+                        <!-- PC Sleep Mode control -->
+                        <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="8">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <materialDesign:PackIcon Kind="PowerSleep" Width="20" Height="20" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                                    <TextBlock Text="Chế độ Ngủ PC (Sleep Mode)" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" Margin="8,0,0,0" FontWeight="Bold"/>
+                                </StackPanel>
+                                <Separator/>
+                                <TextBlock Text="{Binding SleepModeStatus}" Margin="0,12,0,8" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="Tắt tự động đưa PC vào chế độ ngủ (Sleep / Hibernate timeout = Never) trên cả nguồn điện AC và Pin, giúp máy luôn trực tuyến để truy cập từ xa (RDP/Ultraview/TeamViewer) hoặc chạy tác vụ nền."
+                                           Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <WrapPanel>
+                                    <Button Command="{Binding DisableSleepModeCommand}" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,8,4"
+                                            materialDesign:ButtonAssist.CornerRadius="4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="PowerPlug" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Tắt chế độ ngủ PC (Never Sleep)" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding RestoreDefaultSleepModeCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,4"
+                                            materialDesign:ButtonAssist.CornerRadius="4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Restore" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Bật lại Sleep mặc định (30p / 15p)" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding RefreshSleepModeStatusCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,0,4"
+                                            materialDesign:ButtonAssist.CornerRadius="4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Refresh" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Kiểm tra lại" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
+                        </materialDesign:Card>
+
                         <!-- gpupdate -->
                         <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="8">
                             <StackPanel>
@@ -250,7 +317,7 @@
                                     </DataGrid.Columns>
                                 </DataGrid>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,12">
-                                    <TextBox materialDesign:HintAssist.Hint="Nhập letter cần gỡ (VD: E hoặc D,E)"
+                                    <TextBox materialDesign:HintAssist.Hint="Nhập letter cần gỡ (VD: D hoặc D,E,F)"
                                              Text="{Binding RemoveLetterInput, UpdateSourceTrigger=PropertyChanged}"
                                              Width="250" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,0,8,0"/>
                                     <Button Command="{Binding RemoveLetterWhatIfCommand}" Margin="0,0,8,0"
@@ -317,6 +384,119 @@
                                 <TextBlock Text="{Binding DriveLetterResult}" FontFamily="Consolas" FontSize="13"
                                            TextWrapping="Wrap" Margin="0,4,0,0"
                                            Visibility="{Binding DriveLetterResult, Converter={StaticResource NullOrEmptyToVisibilityConverter}}"/>
+                            </StackPanel>
+                        </materialDesign:Card>
+
+                        <!-- Local user profile cleanup and password reset -->
+                        <materialDesign:Card Margin="0,16,0,0" Padding="16" UniformCornerRadius="8">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <materialDesign:PackIcon Kind="AccountCog" Width="20" Height="20"
+                                                             Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                                    <TextBlock Text="Quản lý User Profile và mật khẩu local"
+                                               Style="{StaticResource MaterialDesignSubtitle1TextBlock}"
+                                               Margin="8,0,0,0" FontWeight="Bold"/>
+                                </StackPanel>
+                                <Separator/>
+
+                                <TextBlock Text="Xóa profile chỉ xóa dữ liệu/cài đặt của user lưu trên máy này; không xóa tài khoản Domain/AD. Hãy sao lưu và đăng xuất user trước. Profile đang dùng, profile hệ thống và profile ngoài thư mục Users chuẩn sẽ được bảo vệ."
+                                           Foreground="#FFB74D" TextWrapping="Wrap" Margin="0,10,0,12"/>
+                                <TextBlock Text="Dung lượng tính từ các file trong thư mục profile; các junction/reparse point được bỏ qua để tránh đếm lặp."
+                                           Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <Button Command="{Binding LoadUserProfilesCommand}"
+                                        HorizontalAlignment="Left"
+                                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                                        materialDesign:ButtonAssist.CornerRadius="4">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Reload" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Tải danh sách profile" Margin="4,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <DataGrid ItemsSource="{Binding UserProfiles}"
+                                          SelectedItem="{Binding SelectedUserProfile}"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          CanUserAddRows="False"
+                                          SelectionMode="Single"
+                                          Height="180"
+                                          Margin="0,8,0,0"
+                                          materialDesign:DataGridAssist.CellPadding="8,4"
+                                          materialDesign:DataGridAssist.ColumnHeaderPadding="8,4">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Tên profile" Binding="{Binding AccountName}" Width="190"/>
+                                        <DataGridTextColumn Header="Đường dẫn profile" Binding="{Binding LocalPath}" Width="*"/>
+                                        <DataGridTextColumn Header="Dung lượng" Binding="{Binding ProfileSize}" Width="100"/>
+                                        <DataGridTextColumn Header="Dùng lần cuối" Binding="{Binding LastUsed}" Width="125"/>
+                                        <DataGridTextColumn Header="Trạng thái" Binding="{Binding ProfileStatus}" Width="190"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <Button Command="{Binding DeleteUserProfileCommand}"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,8,0,4"
+                                        Background="#C62828"
+                                        Foreground="White"
+                                        Style="{StaticResource MaterialDesignRaisedButton}"
+                                        materialDesign:ButtonAssist.CornerRadius="4">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Delete" VerticalAlignment="Center"/>
+                                        <TextBlock Text="XÓA PROFILE ĐÃ CHỌN" Margin="6,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Text="{Binding UserProfileStatus}" TextWrapping="Wrap" Margin="0,4,0,12"
+                                           Visibility="{Binding UserProfileStatus, Converter={StaticResource NullOrEmptyToVisibilityConverter}}"/>
+
+                                <Separator Margin="0,4"/>
+                                <TextBlock Text="Quản lý tài khoản local" FontWeight="Bold" Margin="0,12,0,4"/>
+                                <TextBlock Text="Bật/tắt và đặt lại mật khẩu chỉ áp dụng cho tài khoản local trên máy này; không thay đổi tài khoản Domain/AD. Đặt lại mật khẩu không tự bật tài khoản đang tắt."
+                                           Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Command="{Binding LoadLocalUserAccountsCommand}"
+                                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                                            Margin="0,0,8,0"
+                                            materialDesign:ButtonAssist.CornerRadius="4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Reload" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Tải user local" Margin="4,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <ComboBox ItemsSource="{Binding LocalUserAccounts}"
+                                              SelectedItem="{Binding SelectedLocalUserAccount}"
+                                              DisplayMemberPath="DisplayName"
+                                              Width="320"
+                                              Margin="0,0,8,0"
+                                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                              materialDesign:HintAssist.Hint="Chọn tài khoản local"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button Command="{Binding EnableLocalUserAccountCommand}"
+                                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                                            Margin="0,0,8,0"
+                                            materialDesign:ButtonAssist.CornerRadius="4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="AccountCheck" VerticalAlignment="Center"/>
+                                            <TextBlock Text="BẬT USER" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding DisableLocalUserAccountCommand}"
+                                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                                            Margin="0,0,8,0"
+                                            materialDesign:ButtonAssist.CornerRadius="4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="AccountCancel" VerticalAlignment="Center"/>
+                                            <TextBlock Text="TẮT USER" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding ResetLocalUserPasswordCommand}"
+                                            Style="{StaticResource MaterialDesignRaisedButton}"
+                                            materialDesign:ButtonAssist.CornerRadius="4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="LockReset" VerticalAlignment="Center"/>
+                                            <TextBlock Text="ĐẶT LẠI MẬT KHẨU" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock Text="{Binding LocalAccountStatus}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                           Visibility="{Binding LocalAccountStatus, Converter={StaticResource NullOrEmptyToVisibilityConverter}}"/>
                             </StackPanel>
                         </materialDesign:Card>
                     </StackPanel>
@@ -634,6 +814,102 @@
                                         </StackPanel>
                                         <Button Grid.Column="1" Command="{Binding FixNetworkDiscoveryCommand}" Style="{StaticResource MaterialDesignRaisedButton}" materialDesign:ButtonAssist.CornerRadius="4" Width="100">Fix Lỗi</Button>
                                     </Grid>
+                                    <Separator/>
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="FolderNetwork" Foreground="{DynamicResource PrimaryHueMidBrush}" VerticalAlignment="Center" Width="18" Height="18"/>
+                                                <TextBlock Text="Mở khóa File Sharing &amp; Cổng 445 (SMB / C$, D$)" FontWeight="Bold" Margin="6,0,0,0"/>
+                                                <Border Background="#10B981" CornerRadius="4" Padding="6,1" Margin="8,0,0,0">
+                                                    <TextBlock Text="HP Drive Opener Fix" FontSize="10" Foreground="White" FontWeight="Bold"/>
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="Sửa lỗi máy bị chặn cổng 445 (SMB), không kết nối được hoặc không mở được ổ đĩa C$, D$. Tự động kích hoạt dịch vụ Server, mở tường lửa Inbound 445/139, chuyển mạng Private và bật quyền Local Admin Token Filter." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <WrapPanel Grid.Row="1">
+                                            <Button Command="{Binding FixSmbShareLocalCommand}" Style="{StaticResource MaterialDesignRaisedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,8,6">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="LightningBolt" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Fix Máy Này (1-Click)" Margin="4,0,0,0"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Command="{Binding OpenSmbUnlockWindowCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,8,6">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="RemoteDesktop" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Mở rộng &amp; Từ xa LAN..." Margin="4,0,0,0"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Command="{Binding ExportSmbFixScriptCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,8,6">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="ScriptTextOutline" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Xuất Script (.bat)" Margin="4,0,0,0"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Command="{Binding CopySmbQuickCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,8,6">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="ContentCopy" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Copy Lệnh PowerShell" Margin="4,0,0,0"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Command="{Binding OpenHpDriveOpenerCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,0,6">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="FolderOpen" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Mở Drive Opener" Margin="4,0,0,0"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </WrapPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </materialDesign:Card>
+
+                            <!-- AI Agent Policy IT Setup Mode -->
+                            <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="8">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="ShieldLockOutline" Foreground="{DynamicResource PrimaryHueMidBrush}" VerticalAlignment="Center" Width="18" Height="18"/>
+                                        <TextBlock Text="Quản lý Policy AI Agent &amp; Mở khóa công cụ (IT)" FontWeight="Bold" Margin="6,0,0,0"/>
+                                        <Border Background="#6366F1" CornerRadius="4" Padding="6,1" Margin="8,0,0,0">
+                                            <TextBlock Text="IT Setup Mode" FontSize="10" Foreground="White" FontWeight="Bold"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="Tạm thời mở khóa quyền cài đặt Extension (VS Code, Antigravity IDE), Skill, Plugin và MCP để IT cài sẵn công cụ cho nhân viên, sau đó khóa cứng lại ngay (hoặc tự khóa lại khi Restart)." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,6"/>
+                                    <TextBlock Text="{Binding AiAgentPolicyStatus}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryHueMidBrush}" Margin="0,0,0,8"/>
+                                    <WrapPanel>
+                                        <Button Command="{Binding UnlockAiAgentExtensionCommand}" Style="{StaticResource MaterialDesignRaisedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,8,6">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="LockOpenVariantOutline" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Mở cài Extension / Skill (AI)" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Command="{Binding DisableHardAiPolicyCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" BorderBrush="#EF4444" Foreground="#EF4444" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,8,6">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="ShieldOffOutline" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Gỡ Policy AI (Full IT)" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Command="{Binding UnlockUltraViewerCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" BorderBrush="#F59E0B" Foreground="#F59E0B" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,8,6">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="RemoteDesktop" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Mở khóa UltraViewer (IT)" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Command="{Binding LockAiAgentExtensionCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,8,6">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="LockOutline" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Khóa lại Policy AI" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Command="{Binding RefreshAiAgentPolicyStatusCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,0,6">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="Refresh" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Kiểm tra" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </WrapPanel>
                                 </StackPanel>
                             </materialDesign:Card>
 
@@ -691,6 +967,325 @@
                                             <TextBlock Text="Chạy quét sửa lỗi file hệ thống bị hỏng, giảm thiểu Màn hình xanh (Cần nhiều thời gian)." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                         </StackPanel>
                                         <Button Grid.Column="1" Command="{Binding FixSystemRestoreCommand}" Style="{StaticResource MaterialDesignRaisedButton}" materialDesign:ButtonAssist.CornerRadius="4" Width="100">Fix Lỗi</Button>
+                                    </Grid>
+                                </StackPanel>
+                            </materialDesign:Card>
+
+                            <!-- Preview Pane & Unblock Files -->
+                            <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="8" BorderBrush="{DynamicResource PrimaryHueMidBrush}" BorderThickness="1">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                        <materialDesign:PackIcon Kind="FileEyeOutline" Width="22" Height="22" Foreground="{DynamicResource PrimaryHueMidBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Sự cố Xem trước File &amp; Khóa Tệp Tin (Preview Pane)" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" Margin="8,0,0,0" FontWeight="Bold"/>
+                                    </StackPanel>
+                                    <Separator/>
+                                    
+                                    <!-- 1. Mở khóa nhanh Downloads & Desktop -->
+                                    <Grid Margin="0,12,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Mở khóa nhanh Downloads &amp; Desktop" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Gỡ bỏ cờ chặn Zone.Identifier của toàn bộ file Word, Excel, PDF tải từ Zalo, Mail." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding QuickUnblockDownloadsCommand}" Style="{StaticResource MaterialDesignRaisedButton}" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="LightningBolt" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Mở Khóa" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <Separator/>
+
+                                    <!-- 2. Chọn thư mục để mở khóa -->
+                                    <Grid Margin="0,12,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Chọn thư mục bất kỳ để Mở khóa đệ quy" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Quét toàn bộ thư mục (ổ D:, hồ sơ thầu, thư mục dự án) để mở khóa hàng loạt tệp tin." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding BrowseAndUnblockFolderCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="FolderOpenOutline" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Chọn Thư Mục" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <Separator/>
+
+                                    <!-- 3. Cài đặt / Gỡ bỏ Menu chuột phải -->
+                                    <Grid Margin="0,12,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Menu chuột phải Windows Explorer" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Thêm mục 'Mở khóa xem trước (Unblock Preview)' khi click chuột phải vào thư mục và tệp tin." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <Button Command="{Binding InstallContextMenuCommand}" Style="{StaticResource MaterialDesignRaisedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,6,0">Cài Menu</Button>
+                                            <Button Command="{Binding UninstallContextMenuCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4">Gỡ Bỏ</Button>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Separator/>
+
+                                    <!-- 4. Xuất Tool Fix gửi User -->
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Xuất File Fix 1-Click gửi cho Nhân viên" FontWeight="SemiBold" Foreground="#4CAF50"/>
+                                            <TextBlock Text="Tạo 1 file duy nhất siêu nhẹ ra Desktop (không cần Admin, không cần .NET) để gửi qua Zalo/Teams." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding ExportFixToolCommand}" Style="{StaticResource MaterialDesignRaisedButton}" Background="#2E7D32" BorderBrush="#2E7D32" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="ShareVariantOutline" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Xuất File" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+                            </materialDesign:Card>
+
+                            <!-- Giám sát Máy chủ &amp; Máy ảo (HP-HostMonitor) -->
+                            <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="8" BorderBrush="#2196F3" BorderThickness="1">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                        <materialDesign:PackIcon Kind="ServerNetwork" Width="22" Height="22" Foreground="#2196F3" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Giám sát Máy chủ &amp; Máy ảo (HP-HostMonitor)" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" Margin="8,0,0,0" FontWeight="Bold"/>
+                                    </StackPanel>
+                                    <Separator/>
+
+                                    <!-- 1. Mở Web Dashboard HostMonitor -->
+                                    <Grid Margin="0,12,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Web Dashboard Giám Sát Tài Nguyên &amp; User RDP" FontWeight="SemiBold" Foreground="#1976D2"/>
+                                            <TextBlock Text="Mở bảng điều khiển Web trực quan: CPU, RAM, Disk, Uptime, Users &amp; Process của HP-SERVER-01 và HP-Revit-01." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding OpenHostMonitorWebCommand}" Style="{StaticResource MaterialDesignRaisedButton}" Background="#1976D2" BorderBrush="#1976D2" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="OpenInBrowser" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Mở Dashboard" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <Separator/>
+
+                                    <!-- 2. Gắn Hosts Máy này -->
+                                    <Grid Margin="0,12,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Gắn tên miền nội bộ vào Hosts máy này" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Thêm '192.168.20.20 monitor.hoangphuc.bd' vào file hosts cục bộ để truy cập tên miền nhanh chóng." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding FixHostLocalCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="DnsOutline" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Gắn Hosts" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <Separator/>
+
+                                    <!-- 3. Tạo Bản ghi DNS Server -->
+                                    <Grid Margin="0,12,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Tạo Bản ghi DNS trên Domain Controller (HP-SERVER-01)" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Tạo bản ghi A 'monitor.hoangphuc.bd -> 192.168.20.20' để mọi máy trong mạng LAN truy cập không cần sửa hosts." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding CreateDnsRecordCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="ServerPlus" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Tạo Bản Ghi" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <Separator/>
+
+                                    <!-- 4. Cấp quyền Quser & Process Máy ảo -->
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Cấp Quyền Quser &amp; Remote Process trên Máy Ảo" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Bật AllowRemoteRPC và mở firewall nhóm Remote Desktop để Server đọc được danh sách User và Process từ xa." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding GrantQuserVmCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="ShieldKeyOutline" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Cấp Quyền VM" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+                            </materialDesign:Card>
+
+                            <!-- Tra cứu Dự Án (HP-Navigator) -->
+                            <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="8" BorderBrush="#00897B" BorderThickness="1">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                        <materialDesign:PackIcon Kind="CompassOutline" Width="22" Height="22" Foreground="#00897B" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Hệ Thống Tra Cứu Dự Án (HP-Navigator)" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" Margin="8,0,0,0" FontWeight="Bold"/>
+                                    </StackPanel>
+                                    <Separator/>
+
+                                    <!-- 1. Mở Web HP-Navigator -->
+                                    <Grid Margin="0,12,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Cổng Tra Cứu Thư Mục Dự Án Hoàng Phúc" FontWeight="SemiBold" Foreground="#00796B"/>
+                                            <TextBlock Text="Mở bảng tra cứu mã dự án và mở thư mục tự động trên Cổng 8080 (http://navigator.hoangphuc.bd:8080)." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding OpenNavigatorWebCommand}" Style="{StaticResource MaterialDesignRaisedButton}" Background="#00897B" BorderBrush="#00897B" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="OpenInBrowser" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Mở Navigator" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <Separator/>
+
+                                    <!-- 2. Cài đặt Máy Con 1-Click -->
+                                    <Grid Margin="0,12,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Cài Đặt Truy Cập Máy Này (Gắn Hosts &amp; Mở Web)" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Tự động gán '192.168.20.20 navigator.hoangphuc.bd' vào file hosts, làm mới bộ đệm DNS và mở thẳng trang web." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding SetupNavigatorClientCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="LaptopAccount" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Cài Máy Này" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <Separator/>
+
+                                    <!-- 3. Xuất file .bat cho máy khác -->
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Xuất File Cài Cho Máy Khác (Cai-Dat-Navigator-Cho-May-Con.bat)" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Tạo tệp .bat độc lập ra Desktop để gửi Zalo cho nhân viên khác chạy 1-Click là vào được ngay." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding ExportNavigatorToolCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="ExportVariant" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Xuất File .bat" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+                            </materialDesign:Card>
+
+                            <!-- Menu chuột phải CDE (HP-CopyCut) -->
+                            <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="8" BorderBrush="#F59E0B" BorderThickness="1">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <materialDesign:PackIcon Kind="FolderMoveOutline" Width="22" Height="22" Foreground="#F59E0B" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Menu Chuột Phải CDE: Chép đến / Di chuyển đến (HP-CopyCut)" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" Margin="8,0,0,0" FontWeight="Bold"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding CopyCutStatus}" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                    <Separator/>
+
+                                    <!-- 1. Cài / Gỡ trên tài khoản hiện tại -->
+                                    <Grid Margin="0,12,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Cài đặt / Gỡ bỏ Menu Chuột Phải trên Windows Explorer" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Thêm mục 'CDE: Chép đến' &amp; 'CDE: Di chuyển đến' vào menu chuột phải (HKCU). Giữ nguyên phân quyền NTFS theo người dùng, tự sao chép đường dẫn UNC và đối chiếu kích thước trước khi xóa nguồn." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Command="{Binding InstallCopyCutCommand}" Style="{StaticResource MaterialDesignRaisedButton}" Background="#D97706" BorderBrush="#D97706" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,6,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="Download" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Cài Menu" Margin="4,0,0,0"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Command="{Binding UninstallCopyCutCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,6,0">Gỡ Bỏ</Button>
+                                            <Button Command="{Binding RefreshCopyCutStatusCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" ToolTip="Kiểm tra lại trạng thái">
+                                                <materialDesign:PackIcon Kind="Refresh" VerticalAlignment="Center"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Separator/>
+
+                                    <!-- 2. Nhật ký & Lịch sử đích -->
+                                    <Grid Margin="0,12,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Nhật ký thao tác &amp; Đích gần đây (%AppData%\HP-CopyCut)" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Xem lịch sử chép / di chuyển (nhatky.csv), mở thư mục dữ liệu hoặc xóa danh sách đích vừa dùng (gan-day.txt)." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <Button Command="{Binding ViewCopyCutLogCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,6,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="FileDocumentOutline" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Xem Nhật Ký" Margin="4,0,0,0"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Command="{Binding OpenCopyCutDataFolderCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" Margin="0,0,6,0" ToolTip="Mở thư mục %AppData%\HP-CopyCut">
+                                                <materialDesign:PackIcon Kind="FolderOpenOutline" VerticalAlignment="Center"/>
+                                            </Button>
+                                            <Button Command="{Binding ClearCopyCutRecentCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" materialDesign:ButtonAssist.CornerRadius="4" ToolTip="Xóa danh sách đích dùng gần đây">
+                                                <materialDesign:PackIcon Kind="History" VerticalAlignment="Center"/>
+                                            </Button>
+                                        </WrapPanel>
+                                    </Grid>
+                                    <Separator/>
+
+                                    <!-- 3. Xuất bộ cài 1-Click gửi User -->
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Xuất Bộ Cài 1-Click gửi Nhân Viên (Cai-Dat-HP-CopyCut-1Click.bat)" FontWeight="SemiBold" Foreground="#4CAF50"/>
+                                            <TextBlock Text="Tạo 1 file .bat duy nhất chứa sẵn HP-CopyCut ra Desktop (chạy không cần quyền Admin, tự cài đúng tài khoản nhân viên đang đăng nhập)." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding ExportCopyCutInstallerCommand}" Style="{StaticResource MaterialDesignRaisedButton}" Background="#2E7D32" BorderBrush="#2E7D32" materialDesign:ButtonAssist.CornerRadius="4" Width="130">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="ExportVariant" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Xuất 1-Click" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Button>
                                     </Grid>
                                 </StackPanel>
                             </materialDesign:Card>

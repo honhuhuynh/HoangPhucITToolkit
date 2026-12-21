@@ -31,6 +31,8 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
     </Content>
+    <EmbeddedResource Include="Resources\CopyCut\HP-CopyCut.exe" />
+    <EmbeddedResource Include="Resources\CopyCut\HPCopyCutMenu.dll" />
   </ItemGroup>
 
 </Project>

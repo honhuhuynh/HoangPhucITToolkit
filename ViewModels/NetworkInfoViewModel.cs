@@ -1,5 +1,6 @@
 using HoangPhucITToolkit.Models;
 using HoangPhucITToolkit.Services.Interfaces;
+using HoangPhucITToolkit.Views;
 using Prism.Commands;
 using Prism.Mvvm;
 using System;
@@ -15,6 +16,7 @@ namespace HoangPhucITToolkit.ViewModels
     public class NetworkInfoViewModel : BindableBase
     {
         private readonly INetworkService _networkService;
+        private readonly ISmbShareUnlockService _smbShareUnlockService;
 
         private bool _isLoading;
         public bool IsLoading { get => _isLoading; set => SetProperty(ref _isLoading, value); }
@@ -36,6 +38,13 @@ namespace HoangPhucITToolkit.ViewModels
 
         private bool _isSpeedtestRunning;
         public bool IsSpeedtestRunning { get => _isSpeedtestRunning; set => SetProperty(ref _isSpeedtestRunning, value); }
+
+        private string _lanBandwidthTarget = "192.168.20.20";
+        public string LanBandwidthTarget { get => _lanBandwidthTarget; set => SetProperty(ref _lanBandwidthTarget, value); }
+        private string _lanBandwidthOutput = string.Empty;
+        public string LanBandwidthOutput { get => _lanBandwidthOutput; set => SetProperty(ref _lanBandwidthOutput, value); }
+        private bool _isLanBandwidthRunning;
+        public bool IsLanBandwidthRunning { get => _isLanBandwidthRunning; set => SetProperty(ref _isLanBandwidthRunning, value); }
 
         private bool _isContinuousPing;
         public bool IsContinuousPing { get => _isContinuousPing; set => SetProperty(ref _isContinuousPing, value); }
@@ -96,6 +105,7 @@ namespace HoangPhucITToolkit.ViewModels
         public DelegateCommand PingCommand { get; }
         public DelegateCommand StopPingCommand { get; }
         public DelegateCommand SpeedtestCommand { get; }
+        public DelegateCommand MeasureLanBandwidthCommand { get; }
         public DelegateCommand FlushDnsCommand { get; }
         public DelegateCommand RenewIpCommand { get; }
 
@@ -104,18 +114,21 @@ namespace HoangPhucITToolkit.ViewModels
         public DelegateCommand LoadWifiCommand { get; }
         public DelegateCommand ScanPortCommand { get; }
         public DelegateCommand NsLookupCommand { get; }
+        public DelegateCommand OpenSmbUnlockWindowCommand { get; }
         public DelegateCommand<NetworkAdapterModel> ToggleAdapterCommand { get; }
 
         private CancellationTokenSource? _pingCts;
 
-        public NetworkInfoViewModel(INetworkService networkService)
+        public NetworkInfoViewModel(INetworkService networkService, ISmbShareUnlockService smbShareUnlockService)
         {
             _networkService = networkService;
+            _smbShareUnlockService = smbShareUnlockService;
             RefreshCommand = new DelegateCommand(async () => await LoadDataAsync());
             CopyCommand = new DelegateCommand(CopyToClipboard);
             PingCommand = new DelegateCommand(async () => await DoPingAsync());
             StopPingCommand = new DelegateCommand(StopPing);
             SpeedtestCommand = new DelegateCommand(async () => await DoSpeedtestAsync());
+            MeasureLanBandwidthCommand = new DelegateCommand(async () => await DoMeasureLanBandwidthAsync());
             FlushDnsCommand = new DelegateCommand(async () => await DoFlushDnsAsync());
             RenewIpCommand = new DelegateCommand(async () => await DoRenewIpAsync());
 
@@ -125,6 +138,20 @@ namespace HoangPhucITToolkit.ViewModels
             ScanPortCommand = new DelegateCommand(async () => await DoScanPortAsync());
             NsLookupCommand = new DelegateCommand(async () => await DoNsLookupAsync());
             ToggleAdapterCommand = new DelegateCommand<NetworkAdapterModel>(async (adapter) => await OnToggleAdapter(adapter));
+
+            OpenSmbUnlockWindowCommand = new DelegateCommand(() =>
+            {
+                var vm = new SmbShareUnlockViewModel(_smbShareUnlockService);
+                if (!string.IsNullOrWhiteSpace(ScanPortTarget) && ScanPortTarget != "127.0.0.1")
+                {
+                    vm.RemoteTargetHost = ScanPortTarget.Trim();
+                }
+                var dialog = new SmbShareUnlockWindow(vm)
+                {
+                    Owner = Application.Current.MainWindow
+                };
+                dialog.ShowDialog();
+            });
         }
 
         private async Task OnToggleAdapter(NetworkAdapterModel adapter)
@@ -349,6 +376,26 @@ namespace HoangPhucITToolkit.ViewModels
             finally
             {
                 IsNsLookupRunning = false;
+            }
+        }
+
+        private async Task DoMeasureLanBandwidthAsync()
+        {
+            if (IsLanBandwidthRunning) return;
+            IsLanBandwidthRunning = true;
+            LanBandwidthOutput = "Đang kiểm tra Link Speed và đo băng thông LAN...";
+            var progress = new Progress<string>(text => LanBandwidthOutput = text);
+            try
+            {
+                LanBandwidthOutput = await _networkService.MeasureLanBandwidthAsync(LanBandwidthTarget, progress);
+            }
+            catch (Exception ex)
+            {
+                LanBandwidthOutput += $"\n[!] Lỗi: {ex.Message}";
+            }
+            finally
+            {
+                IsLanBandwidthRunning = false;
             }
         }
 

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mô Phỏng CDE Hoàng Phúc Lighting</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --primary-hp: #0284c7;
+      --accent-hp: #f59e0b;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.05);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(150,150,150,0.3);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background,#0f172a)] text-[var(--foreground,#f8fafc)] antialiased min-h-screen p-4 md:p-6 font-sans">
+
+  <!-- TOP HEADER & ROLE SWITCHER -->
+  <header class="max-w-6xl mx-auto mb-6 bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-4 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center font-bold text-white shadow-lg text-lg">
+        HP
+      </div>
+      <div>
+        <h1 class="text-base md:text-lg font-bold tracking-tight text-[var(--foreground,#f8fafc)] flex items-center gap-2">
+          HOÀNG PHÚC LIGHTING
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">CDE PORTAL</span>
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground,#94a3b8)]">Hệ thống Chia Sẻ Hồ Sơ Dự Án Đa Nền Tảng (Trỏ trực tiếp server-01 H:\)</p>
+      </div>
+    </div>
+
+    <!-- Switcher Mode -->
+    <div class="flex items-center bg-[var(--background,#0f172a)] p-1 rounded-xl border border-[var(--border,#334155)]">
+      <button id="btn-cdt-mode" onclick="switchMode('cdt')" class="px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 bg-sky-600 text-white shadow-sm">
+        <span>📱</span> Góc nhìn Chủ Đầu Tư (CĐT)
+      </button>
+      <button id="btn-admin-mode" onclick="switchMode('admin')" class="px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 text-[var(--muted-foreground,#94a3b8)] hover:text-white">
+        <span>⚙️</span> Quản trị phân quyền 40+ Dự án
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl mx-auto">
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: GÓC NHÌN CHỦ ĐẦU TƯ (CĐT)          -->
+    <!-- ========================================== -->
+    <div id="view-cdt" class="space-y-6">
+
+      <!-- STEP 1: ĐĂNG NHẬP ZALO OTP (Khi chưa đăng nhập) -->
+      <div id="cdt-login-box" class="max-w-md mx-auto bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-12 -right-12 w-32 h-32 bg-sky-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="text-center mb-6">
+          <div class="inline-flex p-3 rounded-2xl bg-sky-500/10 text-sky-400 mb-3 border border-sky-500/20 text-2xl">
+            🔒
+          </div>
+          <h2 class="text-lg font-bold">Tra Cứu Hồ Sơ Dự Án</h2>
+          <p class="text-xs text-[var(--muted-foreground,#94a3b8)] mt-1">Dành riêng cho Chủ Đầu Tư & Đơn vị Giám sát</p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground,#94a3b8)] mb-1.5">Số điện thoại Chủ Đầu Tư</label>
+            <div class="relative">
+              <input type="text" id="cdt-phone-input" value="0932 165 231" class="w-full bg-[var(--background,#0f172a)] border border-[var(--border,#334155)] rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-sky-500 text-white" placeholder="09xx xxx xxx">
+              <span class="absolute right-3 top-2.5 text-xs text-sky-400 font-medium">Đã kích hoạt</span>
+            </div>
+          </div>
+
+          <button id="btn-request-otp" onclick="requestOtp()" class="w-full py-2.5 px-4 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-semibold rounded-xl text-sm transition-all shadow-lg shadow-sky-900/30 flex items-center justify-center gap-2">
+            <span>💬 Nhận mã OTP qua Zalo</span>
+          </button>
+
+          <!-- OTP Input Group (Hidden initially) -->
+          <div id="otp-input-section" class="hidden pt-2 border-t border-[var(--border,#334155)] space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-emerald-400 flex items-center gap-1 font-medium">
+                ✓ Đã gửi mã OTP về Zalo 0932...231
+              </span>
+              <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">Hiệu lực: <b class="text-amber-400">04:58</b></span>
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground,#94a3b8)] mb-1">Mã xác thực 6 số:</label>
+              <input type="text" id="otp-code-input" maxlength="6" value="682915" class="w-full bg-[var(--background,#0f172a)] border border-emerald-500/50 text-center tracking-[0.5em] font-mono text-lg font-bold py-2 rounded-xl text-emerald-300">
+            </div>
+            <button onclick="confirmLogin()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm transition-all shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2">
+              <span>🚀 Vào Dashboard Hồ Sơ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulated Zalo Notification Popup -->
+        <div id="simulated-zalo-pop" class="hidden mt-4 p-3 bg-blue-950/80 border border-blue-500/40 rounded-xl text-xs space-y-1 animate-bounce">
+          <div class="flex items-center justify-between text-blue-300 font-bold">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-400"></span> [Zalo ZNS Official]</span>
+            <span class="text-[10px] text-blue-400 font-normal">Vừa xong</span>
+          </div>
+          <p class="text-slate-200">Hoàng Phúc Lighting: Mã xác thực CDE của Quý khách là <b class="text-amber-400 text-sm">682915</b>. Vui lòng không chia sẻ mã này.</p>
+        </div>
+      </div>
+
+      <!-- STEP 2: CĐT DASHBOARD (Sau khi đăng nhập) -->
+      <div id="cdt-dashboard" class="hidden space-y-6">
+
+        <!-- Welcome Banner -->
+        <div class="bg-gradient-to-r from-sky-900/60 via-slate-900 to-indigo-950/60 border border-sky-500/30 rounded-2xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 text-[11px] font-bold uppercase rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">CĐT Xác Thực Thành Công</span>
+              <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">SĐT: 0932.165.231</span>
+            </div>
+            <h2 class="text-xl font-bold text-white">Kính chào Anh Hoàng (Đại diện CĐT - Tập Đoàn BĐS Mặt Trời)</h2>
+            <p class="text-xs text-slate-300">Quý khách đang được cấp quyền truy cập <b class="text-amber-400">3 Dự Án</b> đồng bộ thời gian thực từ máy chủ Hoàng Phúc.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="logoutCdt()" class="px-3 py-1.5 text-xs text-rose-300 hover:text-white bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg transition-all">
+              Đăng xuất
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Project Switcher / Cards -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-[var(--muted-foreground,#94a3b8)] flex items-center gap-2">
+              <span>📁</span> Dự án của bạn (<span id="project-count">3</span>)
+            </h3>
+            <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">Bấm vào dự án để xem các giai đoạn hồ sơ</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Project Card 1 -->
+            <div id="card-proj-1" onclick="selectProject(1)" class="cursor-pointer bg-[var(--card,#1e293b)] border-2 border-sky-500 rounded-2xl p-4 transition-all shadow-md hover:shadow-sky-500/10 relative overflow-hidden group">
+              <div class="flex items-start justify-between">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">HP-DA-01</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <h4 class="font-bold text-sm text-white mt-2 group-hover:text-sky-300 transition-colors">Khu Biệt Thự Cao Cấp Thảo Điền</h4>
+              <p class="text-xs text-[var(--muted-foreground,#94a3b8)] mt-1">Hạng mục: Chiếu sáng cảnh quan & Mặt dựng</p>
+              <div class="mt-4 pt-3 border-t border-[var(--border,#334155)] flex items-center justify-between text-xs">
+                <span class="text-slate-400">4 Thư mục chia sẻ</span>
+                <span class="text-sky-400 font-semibold group-hover:translate-x-1 transition-transform">Đang xem →</span>
+              </div>
+            </div>
+
+            <!-- Project Card 2 -->
+            <div id="card-proj-2" onclick="selectProject(2)" class="cursor-pointer bg-[var(--card,#1e293b)] border border-[var(--border,#334155)] hover:border-sky-500/50 rounded-2xl p-4 transition-all shadow-md relative overflow-hidden group">
+              <div class="flex items-start justify-between">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-300">HP-DA-07</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <h4 class="font-bold text-sm text-white mt-2 group-hover:text-sky-300 transition-colors">Khách Sạn & Resort Biển Đà Nẵng</h4>
+              <p class="text-xs text-[var(--muted-foreground,#94a3b8)] mt-1">Hạng mục: Chiếu sáng thông minh tòa tháp</p>
+              <div class="mt-4 pt-3 border-t border-[var(--border,#334155)] flex items-center justify-between text-xs">
+                <span class="text-slate-400">2 Thư mục chia sẻ</span>
+                <span class="text-[var(--muted-foreground,#94a3b8)] group-hover:text-sky-400 font-semibold">Mở xem →</span>
+              </div>
+            </div>
+
+            <!-- Project Card 3 -->
+            <div id="card-proj-3" onclick="selectProject(3)" class="cursor-pointer bg-[var(--card,#1e293b)] border border-[var(--border,#334155)] hover:border-sky-500/50 rounded-2xl p-4 transition-all shadow-md relative overflow-hidden group">
+              <div class="flex items-start justify-between">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-300">HP-DA-15</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <h4 class="font-bold text-sm text-white mt-2 group-hover:text-sky-300 transition-colors">Quảng Trường Ánh Sáng Trung Tâm</h4>
+              <p class="text-xs text-[var(--muted-foreground,#94a3b8)] mt-1">Hạng mục: Hệ thống chiếu sáng tương tác nghệ thuật</p>
+              <div class="mt-4 pt-3 border-t border-[var(--border,#334155)] flex items-center justify-between text-xs">
+                <span class="text-slate-400">3 Thư mục chia sẻ</span>
+                <span class="text-[var(--muted-foreground,#94a3b8)] group-hover:text-sky-400 font-semibold">Mở xem →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project File Explorer (The Core CDE Experience) -->
+        <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl overflow-hidden shadow-xl">
+          <!-- Explorer Header / Breadcrumb -->
+          <div class="p-4 bg-[var(--background,#0f172a)]/70 border-b border-[var(--border,#334155)] flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs md:text-sm">
+              <span class="text-sky-400 font-bold" id="current-project-title">Khu Biệt Thự Cao Cấp Thảo Điền</span>
+              <span class="text-slate-500">/</span>
+              <span class="text-amber-400 font-medium" id="current-folder-title">01_PhapLyDuAn</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Đồng bộ trực tiếp từ server-01 (H:\)
+              </span>
+            </div>
+          </div>
+
+          <!-- Explorer Content: 2-Columns (Folders & Files) -->
+          <div class="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[var(--border,#334155)] min-h-[320px]">
+            <!-- Column 1: Subfolders -->
+            <div class="p-3 space-y-1 bg-[var(--background,#0f172a)]/30">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground,#94a3b8)] px-2 py-1">
+                Thư mục được cấp quyền
+              </div>
+              <div id="folder-list" class="space-y-1">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Column 2: File List (Takes 3 cols) -->
+            <div class="md:col-span-3 p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-3 mb-2 border-b border-[var(--border,#334155)] text-xs text-[var(--muted-foreground,#94a3b8)]">
+                  <span>Tên Tài Liệu / Bản Vẽ</span>
+                  <div class="flex items-center gap-6">
+                    <span class="hidden md:inline">Dung lượng</span>
+                    <span class="hidden md:inline">Cập nhật</span>
+                    <span>Thao tác</span>
+                  </div>
+                </div>
+
+                <div id="file-list-container" class="space-y-2">
+                  <!-- Injected via JS -->
+                </div>
+              </div>
+
+              <!-- Notice at bottom -->
+              <div class="mt-6 pt-3 border-t border-[var(--border,#334155)] flex items-center justify-between text-[11px] text-[var(--muted-foreground,#94a3b8)]">
+                <span>🛡️ Chế độ bảo mật: Read-Only (Chỉ đọc & tải về), chống xóa hoặc ghi đè dữ liệu gốc.</span>
+                <span class="text-sky-400">Hỗ trợ định dạng: PDF, DWG, BIM/IFC, DOCX, XLSX</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: GÓC NHÌN QUẢN TRỊ VIÊN HOÀNG PHÚC  -->
+    <!-- ========================================== -->
+    <div id="view-admin" class="hidden space-y-6">
+
+      <!-- Admin Header / Quick Stats -->
+      <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            ⚙️ Quản Trị Phân Quyền Hồ Sơ Dự Án Cho CĐT
+          </h2>
+          <p class="text-xs text-[var(--muted-foreground,#94a3b8)] mt-0.5">
+            Kỹ sư/IT chỉ cần tick chọn dự án cho Số điện thoại CĐT. Không cần cấu hình tường lửa FortiGate.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">Tổng dự án đang quản lý</span>
+            <div class="text-lg font-bold text-amber-400">42 Dự Án</div>
+          </div>
+          <button onclick="saveAdminPermissions()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl shadow-lg transition-all flex items-center gap-1.5">
+            <span>💾 Lưu & Cập nhật ngay</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Layout: Select Client -> Assign Projects -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Column 1: Danh sách Chủ Đầu Tư -->
+        <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-4 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground,#94a3b8)]">
+              Danh sách Chủ Đầu Tư
+            </h3>
+            <button class="text-xs text-sky-400 hover:underline font-medium">+ Thêm CĐT</button>
+          </div>
+
+          <div class="relative">
+            <input type="text" placeholder="Tìm theo SĐT hoặc Tên CĐT..." class="w-full bg-[var(--background,#0f172a)] border border-[var(--border,#334155)] rounded-xl px-3 py-1.5 text-xs text-white placeholder-[var(--muted-foreground,#94a3b8)] focus:outline-none focus:border-sky-500">
+          </div>
+
+          <div class="space-y-1.5">
+            <!-- Client 1 (Active) -->
+            <div class="p-3 rounded-xl bg-sky-500/15 border border-sky-500/40 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">Anh Hoàng (Sun Group)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-semibold">3 Dự án</span>
+              </div>
+              <div class="text-[11px] text-sky-400 font-mono mt-0.5">0932.165.231</div>
+              <div class="text-[10px] text-[var(--muted-foreground,#94a3b8)] mt-1">Đăng nhập lần cuối: 10 phút trước</div>
+            </div>
+
+            <!-- Client 2 -->
+            <div class="p-3 rounded-xl hover:bg-[var(--background,#0f172a)] border border-transparent hover:border-[var(--border,#334155)] cursor-pointer transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-300">Chị Lan (Vingroup)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">1 Dự án</span>
+              </div>
+              <div class="text-[11px] text-slate-400 font-mono mt-0.5">0908.552.189</div>
+            </div>
+
+            <!-- Client 3 -->
+            <div class="p-3 rounded-xl hover:bg-[var(--background,#0f172a)] border border-transparent hover:border-[var(--border,#334155)] cursor-pointer transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-300">Anh Minh (Masterise Homes)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">5 Dự án</span>
+              </div>
+              <div class="text-[11px] text-slate-400 font-mono mt-0.5">0918.441.902</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2 & 3: Bảng 40+ Dự Án & Tick Chọn Thư Mục -->
+        <div class="md:col-span-2 bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] rounded-2xl p-4 shadow-md space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-[var(--border,#334155)]">
+            <div>
+              <h3 class="text-sm font-bold text-white">
+                Phân Quyền Cho: <span class="text-sky-400">Anh Hoàng (0932.165.231)</span>
+              </h3>
+              <p class="text-xs text-[var(--muted-foreground,#94a3b8)]">Tick chọn dự án và các giai đoạn hồ sơ cho phép xem</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="filter-projects-input" onkeyup="filterAdminProjects()" placeholder="Lọc nhanh trong 42 dự án..." class="bg-[var(--background,#0f172a)] border border-[var(--border,#334155)] rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500 w-48">
+            </div>
+          </div>
+
+          <!-- Project Permission Items -->
+          <div id="admin-project-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-2 custom-scrollbar">
+
+            <!-- Item 1 (Checked) -->
+            <div class="project-perm-item p-3.5 bg-[var(--background,#0f172a)]/60 border border-sky-500/30 rounded-xl space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2.5 cursor-pointer font-bold text-xs text-white">
+                  <input type="checkbox" checked class="w-4 h-4 rounded text-sky-600 focus:ring-0 accent-sky-500">
+                  <span>HP-DA-01: Khu Biệt Thự Cao Cấp Thảo Điền</span>
+                </label>
+                <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Đang cấp quyền</span>
+              </div>
+              <div class="pl-6 flex flex-wrap gap-3 text-xs text-slate-300">
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked class="accent-sky-500"> 01_PhapLyDuAn</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked class="accent-sky-500"> 02_TKCS (Thiết Kế Cơ Sở)</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked class="accent-sky-500"> 03_BanVe_ChieuSang</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-sky-500"> 04_DuToan_NoiBo (Ẩn với CĐT)</label>
+              </div>
+            </div>
+
+            <!-- Item 2 (Checked) -->
+            <div class="project-perm-item p-3.5 bg-[var(--background,#0f172a)]/60 border border-sky-500/30 rounded-xl space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2.5 cursor-pointer font-bold text-xs text-white">
+                  <input type="checkbox" checked class="w-4 h-4 rounded text-sky-600 focus:ring-0 accent-sky-500">
+                  <span>HP-DA-07: Khách Sạn & Resort Biển Đà Nẵng</span>
+                </label>
+                <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Đang cấp quyền</span>
+              </div>
+              <div class="pl-6 flex flex-wrap gap-3 text-xs text-slate-300">
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked class="accent-sky-500"> 01_PhapLyDuAn</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked class="accent-sky-500"> 02_BanVeThiCong</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-sky-500"> 03_NghiemThuNoiBo</label>
+              </div>
+            </div>
+
+            <!-- Item 3 (Checked) -->
+            <div class="project-perm-item p-3.5 bg-[var(--background,#0f172a)]/60 border border-sky-500/30 rounded-xl space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2.5 cursor-pointer font-bold text-xs text-white">
+                  <input type="checkbox" checked class="w-4 h-4 rounded text-sky-600 focus:ring-0 accent-sky-500">
+                  <span>HP-DA-15: Quảng Trường Ánh Sáng Trung Tâm</span>
+                </label>
+                <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Đang cấp quyền</span>
+              </div>
+              <div class="pl-6 flex flex-wrap gap-3 text-xs text-slate-300">
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked class="accent-sky-500"> 01_TKCS_TrinhDuyet</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked class="accent-sky-500"> 02_MoPhong_ChieuSang3D</label>
+              </div>
+            </div>
+
+            <!-- Item 4 (Unchecked - 39 projects remaining) -->
+            <div class="project-perm-item p-3.5 bg-[var(--background,#0f172a)]/30 border border-[var(--border,#334155)] rounded-xl space-y-2 opacity-70 hover:opacity-100 transition-opacity">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2.5 cursor-pointer font-semibold text-xs text-slate-300">
+                  <input type="checkbox" class="w-4 h-4 rounded text-sky-600 focus:ring-0 accent-sky-500">
+                  <span>HP-DA-02: Trung Tâm Thương Mại Royal Plaza Cần Thơ</span>
+                </label>
+                <span class="text-[10px] text-slate-500">Chưa cấp quyền</span>
+              </div>
+              <div class="pl-6 flex flex-wrap gap-3 text-xs text-slate-400">
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-sky-500"> 01_PhapLy</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-sky-500"> 02_TKKT</label>
+              </div>
+            </div>
+
+            <!-- Item 5 (Unchecked) -->
+            <div class="project-perm-item p-3.5 bg-[var(--background,#0f172a)]/30 border border-[var(--border,#334155)] rounded-xl space-y-2 opacity-70 hover:opacity-100 transition-opacity">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2.5 cursor-pointer font-semibold text-xs text-slate-300">
+                  <input type="checkbox" class="w-4 h-4 rounded text-sky-600 focus:ring-0 accent-sky-500">
+                  <span>HP-DA-03: Cầu Cảnh Quan Ánh Sáng Vịnh Hạ Long</span>
+                </label>
+                <span class="text-[10px] text-slate-500">Chưa cấp quyền</span>
+              </div>
+              <div class="pl-6 flex flex-wrap gap-3 text-xs text-slate-400">
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-sky-500"> 01_TKCS</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-sky-500"> 02_BanVe</label>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="pt-3 border-t border-[var(--border,#334155)] flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <span class="text-xs text-[var(--muted-foreground,#94a3b8)]">
+              Sau khi bấm Lưu, quyền truy cập sẽ đồng bộ tức thì lên điện thoại của CĐT.
+            </span>
+            <div class="flex items-center gap-2">
+              <button onclick="sendZaloAlert()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5">
+                <span>💬 Bắn tin nhắn Zalo kèm Link & OTP</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL: PREVIEW FILE ONLINE (MÔ PHỎNG XEM TÀI LIỆU TRỰC TIẾP) -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[var(--card,#1e293b)] border border-[var(--card-border,#334155)] w-full max-w-3xl rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
+      <div class="p-4 bg-[var(--background,#0f172a)] border-b border-[var(--border,#334155)] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-rose-400 font-bold text-sm">📄 PDF VIEWER</span>
+          <span id="modal-filename" class="text-sm font-semibold text-white">Quyet-dinh-phe-duyet-1-500.pdf</span>
+        </div>
+        <button onclick="closePreviewModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2 py-1">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-1 flex flex-col items-center justify-center text-center space-y-4 bg-slate-900/50">
+        <div class="w-20 h-28 bg-white/10 border-2 border-dashed border-sky-400/50 rounded-lg flex items-center justify-center text-sky-400 text-3xl shadow-inner">
+          📑
+        </div>
+        <div>
+          <h4 class="font-bold text-white text-base" id="modal-doc-title">Hồ Sơ Thiết Kế Cơ Sở & Quyết Định Phê Duyệt</h4>
+          <p class="text-xs text-[var(--muted-foreground,#94a3b8)] mt-1">Dự án Khu Biệt Thự Thảo Điền - Đơn vị tư vấn: Hoàng Phúc Lighting</p>
+        </div>
+        <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs px-4 py-2 rounded-xl">
+          ✓ Tính năng xem trực tiếp trên trình duyệt điện thoại/máy tính (Không bắt buộc tải về)
+        </div>
+      </div>
+
+      <div class="p-3 bg-[var(--background,#0f172a)] border-t border-[var(--border,#334155)] flex items-center justify-between text-xs">
+        <span class="text-slate-400">Dung lượng: 2.4 MB | Ngày ký: 21/11/2026</span>
+        <button onclick="alert('Đang tải file từ server-01 (192.168.20.20)...')" class="px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-lg transition-all flex items-center gap-1.5">
+          <span>⬇ Tải Về Máy</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // DATA MOCKUP
+    const PROJECTS_DATA = {
+      1: {
+        id: "HP-DA-01",
+        title: "Khu Biệt Thự Cao Cấp Thảo Điền",
+        folders: [
+          {
+            id: "f1",
+            name: "01_PhapLyDuAn",
+            count: 3,
+            files: [
+              { name: "Quyet-dinh-phe-duyet-1-500_Signed.pdf", size: "2.4 MB", date: "21/11/2026", type: "pdf", canPreview: true },
+              { name: "Giay-phep-xay-dung-hang-muc-ChieuSang.pdf", size: "1.8 MB", date: "15/11/2026", type: "pdf", canPreview: true },
+              { name: "Phu-luc-hop-dong-tu-van-so-04.docx", size: "640 KB", date: "10/11/2026", type: "doc", canPreview: false }
+            ]
+          },
+          {
+            id: "f2",
+            name: "02_TKCS (Thiết Kế Cơ Sở)",
+            count: 4,
+            files: [
+              { name: "Thuyet-minh-Thiet-ke-Co-so_Final.pdf", size: "8.5 MB", date: "18/11/2026", type: "pdf", canPreview: true },
+              { name: "So-do-nguyen-ly-cap-dien-chieu-sang.dwg", size: "12.4 MB", date: "18/11/2026", type: "cad", canPreview: false },
+              { name: "Bang-tinh-toan-quang-thong-Dialux.pdf", size: "4.2 MB", date: "17/11/2026", type: "pdf", canPreview: true },
+              { name: "Danh-muc-thiet-bi-den-LED-cao-cap.xlsx", size: "850 KB", date: "16/11/2026", type: "excel", canPreview: false }
+            ]
+          },
+          {
+            id: "f3",
+            name: "03_BanVe_ChieuSang",
+            count: 2,
+            files: [
+              { name: "Ban-ve-chieu-sang-Kien-truc-Mat-dung_v2.dwg", size: "15.8 MB", date: "20/11/2026", type: "cad", canPreview: false },
+              { name: "Phoi-canh-3D-Chieu-sang-Dem.pdf", size: "18.2 MB", date: "19/11/2026", type: "pdf", canPreview: true }
+            ]
+          }
+        ]
+      },
+      2: {
+        id: "HP-DA-07",
+        title: "Khách Sạn & Resort Biển Đà Nẵng",
+        folders: [
+          {
+            id: "f4",
+            name: "01_PhapLyDuAn",
+            count: 2,
+            files: [
+              { name: "Bien-ban-khao-sat-hien-trang-bai-bien.pdf", size: "3.1 MB", date: "19/11/2026", type: "pdf", canPreview: true },
+              { name: "Bien-ban-hop-thong-nhat-phuong-an-CĐT.docx", size: "520 KB", date: "14/11/2026", type: "doc", canPreview: false }
+            ]
+          },
+          {
+            id: "f5",
+            name: "02_BanVeThiCong",
+            count: 2,
+            files: [
+              { name: "Ban-ve-mat-bang-dinh-vi-den-canh-quan.dwg", size: "22.5 MB", date: "12/11/2026", type: "cad", canPreview: false },
+              { name: "Tieu-chuan-chong-an-mon-muoi-bien-IP68.pdf", size: "1.9 MB", date: "11/11/2026", type: "pdf", canPreview: true }
+            ]
+          }
+        ]
+      },
+      3: {
+        id: "HP-DA-15",
+        title: "Quảng Trường Ánh Sáng Trung Tâm",
+        folders: [
+          {
+            id: "f6",
+            name: "01_TKCS_TrinhDuyet",
+            count: 2,
+            files: [
+              { name: "To-trinh-tham-dinh-phuong-an-chieu-sang.pdf", size: "1.4 MB", date: "16/11/2026", type: "pdf", canPreview: true },
+              { name: "Kich-ban-dieu-khien-DMX-theo-nhac.pdf", size: "6.8 MB", date: "15/11/2026", type: "pdf", canPreview: true }
+            ]
+          }
+        ]
+      }
+    };
+
+    let currentSelectedProjId = 1;
+    let currentSelectedFolderIdx = 0;
+
+    // Switch between CDT and Admin view
+    function switchMode(mode) {
+      const btnCdt = document.getElementById('btn-cdt-mode');
+      const btnAdmin = document.getElementById('btn-admin-mode');
+      const viewCdt = document.getElementById('view-cdt');
+      const viewAdmin = document.getElementById('view-admin');
+
+      if (mode === 'cdt') {
+        btnCdt.className = "px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 bg-sky-600 text-white shadow-sm";
+        btnAdmin.className = "px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 text-[var(--muted-foreground,#94a3b8)] hover:text-white";
+        viewCdt.classList.remove('hidden');
+        viewAdmin.classList.add('hidden');
+      } else {
+        btnAdmin.className = "px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 bg-amber-600 text-white shadow-sm";
+        btnCdt.className = "px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-2 text-[var(--muted-foreground,#94a3b8)] hover:text-white";
+        viewAdmin.classList.remove('hidden');
+        viewCdt.classList.add('hidden');
+      }
+    }
+
+    // CDT OTP Actions
+    function requestOtp() {
+      const pop = document.getElementById('simulated-zalo-pop');
+      const otpSection = document.getElementById('otp-input-section');
+      pop.classList.remove('hidden');
+      otpSection.classList.remove('hidden');
+    }
+
+    function confirmLogin() {
+      document.getElementById('cdt-login-box').classList.add('hidden');
+      document.getElementById('cdt-dashboard').classList.remove('hidden');
+      renderProjectView(1, 0);
+    }
+
+    function logoutCdt() {
+      document.getElementById('cdt-dashboard').classList.add('hidden');
+      document.getElementById('cdt-login-box').classList.remove('hidden');
+      document.getElementById('otp-input-section').classList.add('hidden');
+      document.getElementById('simulated-zalo-pop').classList.add('hidden');
+    }
+
+    // Select Project
+    function selectProject(projId) {
+      currentSelectedProjId = projId;
+      currentSelectedFolderIdx = 0;
+
+      // Update Card Borders
+      [1, 2, 3].forEach(id => {
+        const card = document.getElementById(`card-proj-${id}`);
+        if (id === projId) {
+          card.className = "cursor-pointer bg-[var(--card,#1e293b)] border-2 border-sky-500 rounded-2xl p-4 transition-all shadow-md shadow-sky-500/10 relative overflow-hidden group";
+        } else {
+          card.className = "cursor-pointer bg-[var(--card,#1e293b)] border border-[var(--border,#334155)] hover:border-sky-500/50 rounded-2xl p-4 transition-all shadow-md relative overflow-hidden group";
+        }
+      });
+
+      renderProjectView(projId, 0);
+    }
+
+    function renderProjectView(projId, folderIdx) {
+      const proj = PROJECTS_DATA[projId];
+      currentSelectedFolderIdx = folderIdx;
+
+      document.getElementById('current-project-title').textContent = proj.title;
+      document.getElementById('current-folder-title').textContent = proj.folders[folderIdx].name;
+
+      // Render Folders
+      const folderListContainer = document.getElementById('folder-list');
+      folderListContainer.innerHTML = '';
+      proj.folders.forEach((f, idx) => {
+        const isActive = idx === folderIdx;
+        const btn = document.createElement('button');
+        btn.onclick = () => renderProjectView(projId, idx);
+        btn.className = `w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center justify-between ${
+          isActive 
+            ? 'bg-sky-500/20 text-sky-400 font-bold border border-sky-500/30' 
+            : 'text-slate-300 hover:bg-slate-800'
+        }`;
+        btn.innerHTML = `
+          <span class="truncate flex items-center gap-1.5">
+            <span>${isActive ? '📂' : '📁'}</span> ${f.name}
+          </span>
+          <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-sky-500 text-white' : 'bg-slate-700 text-slate-300'}">${f.count}</span>
+        `;
+        folderListContainer.appendChild(btn);
+      });
+
+      // Render Files
+      const fileContainer = document.getElementById('file-list-container');
+      fileContainer.innerHTML = '';
+      const files = proj.folders[folderIdx].files;
+
+      files.forEach(file => {
+        let icon = '📄';
+        let badgeColor = 'text-slate-400 bg-slate-800';
+        if (file.type === 'pdf') { icon = '📑'; badgeColor = 'text-rose-400 bg-rose-500/10 border-rose-500/20'; }
+        if (file.type === 'cad') { icon = '📐'; badgeColor = 'text-amber-400 bg-amber-500/10 border-amber-500/20'; }
+        if (file.type === 'doc') { icon = '📝'; badgeColor = 'text-blue-400 bg-blue-500/10 border-blue-500/20'; }
+        if (file.type === 'excel') { icon = '📊'; badgeColor = 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'; }
+
+        const row = document.createElement('div');
+        row.className = "p-2.5 rounded-xl bg-[var(--background,#0f172a)]/40 hover:bg-[var(--background,#0f172a)] border border-transparent hover:border-[var(--border,#334155)] flex items-center justify-between gap-2 transition-all";
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 truncate">
+            <span class="text-lg">${icon}</span>
+            <div class="truncate">
+              <div class="text-xs font-semibold text-white truncate hover:text-sky-300 cursor-pointer" onclick="${file.canPreview ? `openPreviewModal('${file.name}')` : `alert('Bắt đầu tải file: ${file.name}')`}">${file.name}</div>
+              <span class="text-[10px] md:hidden text-slate-400">${file.size} • ${file.date}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 shrink-0 text-xs">
+            <span class="hidden md:inline text-slate-400 font-mono text-[11px]">${file.size}</span>
+            <span class="hidden md:inline text-slate-400 text-[11px]">${file.date}</span>
+            <div class="flex items-center gap-1.5">
+              ${file.canPreview ? `
+                <button onclick="openPreviewModal('${file.name}')" class="px-2.5 py-1 text-[11px] font-semibold text-sky-400 hover:text-white bg-sky-500/10 hover:bg-sky-600 rounded-lg border border-sky-500/30 transition-all">
+                  Xem Online
+                </button>
+              ` : ''}
+              <button onclick="alert('Đang tải file ${file.name} từ H:\\ProjectHP...')" class="px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition-all">
+                Tải về
+              </button>
+            </div>
+          </div>
+        `;
+        fileContainer.appendChild(row);
+      });
+    }
+
+    // Modal Preview Handlers
+    function openPreviewModal(fileName) {
+      document.getElementById('modal-filename').textContent = fileName;
+      document.getElementById('modal-doc-title').textContent = fileName;
+      document.getElementById('preview-modal').classList.remove('hidden');
+    }
+
+    function closePreviewModal() {
+      document.getElementById('preview-modal').classList.add('hidden');
+    }
+
+    // Admin Handlers
+    function filterAdminProjects() {
+      const q = document.getElementById('filter-projects-input').value.toLowerCase();
+      const items = document.querySelectorAll('.project-perm-item');
+      items.forEach(it => {
+        const text = it.textContent.toLowerCase();
+        it.style.display = text.includes(q) ? 'block' : 'none';
+      });
+    }
+
+    function saveAdminPermissions() {
+      alert("✓ Đã lưu thành công phân quyền 3 Dự án cho CĐT Anh Hoàng (0932165231)!\n\nThời gian xử lý: 0.2 giây.\nKhông cần cấu hình lại FortiGate.");
+    }
+
+    function sendZaloAlert() {
+      alert("✓ Đã kích hoạt API Zalo ZNS!\n\nTin nhắn Zalo đã được gửi tới số 0932.165.231 kèm đường link truy cập nhanh và mã OTP.");
+    }
+
+    // Initialize
+    renderProjectView(1, 0);
+  </script>
+</body>
+</html>

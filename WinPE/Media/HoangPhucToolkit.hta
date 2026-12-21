@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Hoang Phuc IT Toolkit</title>
+    <hta:application
+        id="hpit"
+        applicationname="Hoang Phuc IT Toolkit"
+        border="none"
+        caption="no"
+        maximizebutton="no"
+        minimizebutton="no"
+        scroll="no"
+        showintaskbar="no"
+        singleinstance="yes"
+        sysmenu="no"
+        windowstate="maximize">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; }
+        body {
+            background: linear-gradient(145deg, #0a0e1a 0%, #0d1525 40%, #0f1a2e 100%);
+            color: #d8e2ef;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            font-size: 13px;
+        }
+
+        /* === LAYOUT === */
+        .shell { display: flex; width: 100%; height: 100%; }
+
+        /* === SIDEBAR === */
+        .sidebar {
+            width: 230px; flex: 0 0 230px;
+            background: linear-gradient(180deg, #0c1322 0%, #101c30 100%);
+            border-right: 1px solid #1e2d44;
+            display: flex; flex-direction: column;
+            padding: 0;
+        }
+        .brand-area {
+            padding: 22px 18px 18px;
+            border-bottom: 1px solid #1a2840;
+        }
+        .brand-row { display: flex; align-items: center; gap: 11px; }
+        .brand-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: linear-gradient(135deg, #00d2a8, #00b4d8);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 14px; color: #071018;
+            flex-shrink: 0;
+        }
+        .brand-text { line-height: 1.3; }
+        .brand-name { font-size: 14px; font-weight: 700; color: #eaf2fb; }
+        .brand-sub { font-size: 10px; color: #6b8099; margin-top: 2px; }
+
+        /* NAV */
+        .nav-scroll {
+            flex: 1; overflow-y: auto; overflow-x: hidden;
+            padding: 14px 10px;
+        }
+        .nav-group { margin-bottom: 14px; }
+        .nav-group-label {
+            padding: 0 8px; margin-bottom: 6px;
+            font-size: 9.5px; font-weight: 700; letter-spacing: 1.6px;
+            text-transform: uppercase; color: #4d6380;
+        }
+        .nav-btn {
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; padding: 9px 12px; margin: 2px 0;
+            border: none; border-radius: 8px;
+            background: transparent; color: #93a7be;
+            font: inherit; font-size: 12.5px; cursor: pointer;
+            text-align: left; transition: all .15s;
+        }
+        .nav-btn:hover { background: #152238; color: #c4d5e8; }
+        .nav-btn.active { background: #15293f; color: #5ff0d8; }
+        .nav-btn .ico {
+            width: 28px; height: 28px; border-radius: 7px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700; flex-shrink: 0;
+            background: #131f34; color: #5cddc8;
+        }
+        .nav-btn.active .ico { background: #163835; }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            padding: 12px 16px; border-top: 1px solid #1a2840;
+            font-size: 10px; color: #4b6177; line-height: 1.5;
+        }
+        .sidebar-footer .ver { color: #3a9e8e; font-weight: 600; }
+
+        /* === MAIN CONTENT === */
+        .main {
+            flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden;
+            padding: 28px 36px 36px;
+        }
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        .breadcrumb { font-size: 11px; color: #5a7390; letter-spacing: 0.3px; }
+        .status-pill {
+            padding: 5px 12px; border-radius: 16px;
+            font-size: 10.5px; font-weight: 600;
+            background: #0e2a2a; border: 1px solid #1e5b4f;
+            color: #5ee8d0;
+        }
+        h1 {
+            font-size: 26px; font-weight: 700; color: #eaf1fa;
+            margin: 10px 0 6px; letter-spacing: -0.4px;
+        }
+        .page-desc {
+            color: #7d93aa; font-size: 13px; line-height: 1.65;
+            max-width: 680px; margin-bottom: 22px;
+        }
+
+        /* PAGE VISIBILITY */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* SECTION LABEL */
+        .sec-label {
+            font-size: 11px; font-weight: 700; color: #8fa3b9;
+            text-transform: uppercase; letter-spacing: 1px;
+            margin: 24px 0 12px; padding-bottom: 8px;
+            border-bottom: 1px solid #1a2a40;
+        }
+
+        /* CARDS GRID */
+        .grid { display: flex; flex-wrap: wrap; gap: 14px; }
+        .card {
+            flex: 1 1 240px; max-width: 320px;
+            padding: 18px; border-radius: 12px;
+            background: #111d30; border: 1px solid #1e3048;
+            transition: border-color .2s;
+        }
+        .card:hover { border-color: #2a5a6e; }
+        .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .card-ico {
+            width: 34px; height: 34px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; font-weight: 800; flex-shrink: 0;
+        }
+        .ico-teal    { background: #0f302e; color: #4de8cd; }
+        .ico-blue    { background: #0f2240; color: #5cb8f0; }
+        .ico-orange  { background: #2a1f10; color: #f0a84e; }
+        .ico-red     { background: #2a1015; color: #f06060; }
+        .ico-purple  { background: #1f1535; color: #b080f0; }
+        .ico-green   { background: #0f2a18; color: #60d87a; }
+        .ico-pink    { background: #2a1028; color: #e878c0; }
+        .ico-yellow  { background: #2a2510; color: #e8d050; }
+        .card h2 { font-size: 14px; font-weight: 650; color: #dfe9f5; }
+        .card p { font-size: 11.5px; color: #7a90a8; line-height: 1.55; margin-bottom: 12px; }
+        .btn {
+            display: inline-block; padding: 7px 14px;
+            border: 1px solid #265550; border-radius: 6px;
+            background: #102c2b; color: #6ee8d4;
+            font: inherit; font-size: 11.5px; font-weight: 650;
+            cursor: pointer; transition: background .15s;
+        }
+        .btn:hover { background: #183d3a; }
+        .btn-secondary { border-color: #2a3a52; background: #141f34; color: #90b0d0; }
+        .btn-secondary:hover { background: #1a2a44; }
+        .btn-danger { border-color: #5a2020; background: #2a1218; color: #f08080; }
+        .btn-danger:hover { background: #3a1a20; }
+
+        /* NOTICE BOX */
+        .notice {
+            margin-top: 20px; padding: 12px 16px;
+            border-left: 3px solid #2ab8a0; border-radius: 5px;
+            background: #0e1f2f; color: #8ca0b5;
+            font-size: 11px; line-height: 1.6;
+        }
+        .notice.warn { border-left-color: #d4a844; background: #1a1a0e; }
+
+        /* OUTPUT CONSOLE */
+        .console {
+            margin-top: 14px; padding: 14px;
+            background: #080e18; border: 1px solid #1a2840;
+            border-radius: 8px; font-family: Consolas, monospace;
+            font-size: 11.5px; color: #80d8c0; white-space: pre-wrap;
+            max-height: 300px; overflow-y: auto; line-height: 1.6;
+        }
+
+        /* POWER BUTTONS */
+        .power-row { display: flex; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
+        .power-card {
+            flex: 1 1 200px; max-width: 260px;
+            padding: 24px; border-radius: 12px; text-align: center;
+            border: 1px solid #1e3048; background: #111d30;
+            cursor: pointer; transition: all .2s;
+        }
+        .power-card:hover { border-color: #2a5a6e; background: #152538; }
+        .power-card .pw-ico { font-size: 32px; margin-bottom: 10px; }
+        .power-card h3 { font-size: 15px; color: #dfe9f5; margin-bottom: 5px; }
+        .power-card p { font-size: 11px; color: #7a90a8; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e3048; border-radius: 3px; }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .sidebar { width: 200px; flex-basis: 200px; }
+            .main { padding: 20px 22px; }
+            .card { max-width: none; }
+        }
+    </style>
+    <script language="javascript" type="text/javascript">
+        // ===== NAVIGATION =====
+        function showPage(pageId, btn) {
+            var pages = document.getElementsByClassName("page");
+            var btns  = document.getElementsByClassName("nav-btn");
+            for (var i = 0; i < pages.length; i++) pages[i].className = "page";
+            for (var i = 0; i < btns.length;  i++) btns[i].className  = "nav-btn";
+            document.getElementById(pageId).className = "page active";
+            if (btn) btn.className = "nav-btn active";
+        }
+
+        // ===== SHELL =====
+        var wshShell, fso;
+        function getShell() {
+            if (!wshShell) wshShell = new ActiveXObject("WScript.Shell");
+            return wshShell;
+        }
+        function getFSO() {
+            if (!fso) fso = new ActiveXObject("Scripting.FileSystemObject");
+            return fso;
+        }
+
+        // ===== CMD =====
+        function openCMD() { getShell().Run("cmd.exe", 1, false); }
+
+        // ===== STORAGE INVENTORY =====
+        function showDiskInfo() {
+            var tmp = "X:\\Windows\\Temp\\HPIT_disk.txt";
+            var f = getFSO().CreateTextFile(tmp, true, false);
+            f.WriteLine("list disk"); f.WriteLine("list volume"); f.Close();
+            getShell().Run('cmd.exe /c diskpart /s "' + tmp + '" & echo. & echo --- Press any key to close --- & pause', 1, false);
+        }
+
+        // ===== BOOT REPAIR =====
+        function fixBootAuto() {
+            if (!window.confirm("This will attempt to automatically repair Windows boot (bcdboot + bootrec). Continue?")) return;
+            var script =
+                'echo ===== HoangPhuc IT - Fix Boot Windows =====\n' +
+                'echo.\n' +
+                'echo [1/4] Scanning for Windows installations...\n' +
+                'for %%d in (C D E F G H) do (\n' +
+                '  if exist "%%d:\\Windows\\System32\\config\\SYSTEM" (\n' +
+                '    echo   Found Windows on %%d:\n' +
+                '    bcdboot "%%d:\\Windows" /s S: /f ALL\n' +
+                '    echo   bcdboot completed for %%d:\n' +
+                '  )\n' +
+                ')\n' +
+                'echo.\n' +
+                'echo [2/4] bootrec /fixmbr\n' +
+                'bootrec /fixmbr\n' +
+                'echo [3/4] bootrec /fixboot\n' +
+                'bootrec /fixboot\n' +
+                'echo [4/4] bootrec /rebuildbcd\n' +
+                'bootrec /rebuildbcd\n' +
+                'echo.\n' +
+                'echo ===== Boot repair complete =====\n' +
+                'pause\n';
+            var tmp = "X:\\Windows\\Temp\\HPIT_fixboot.cmd";
+            var f = getFSO().CreateTextFile(tmp, true, false);
+            f.Write(script); f.Close();
+            getShell().Run('cmd.exe /c "' + tmp + '"', 1, false);
+        }
+
+        function runSFC() {
+            if (!window.confirm("Run System File Checker on the detected Windows drive? This may take several minutes.")) return;
+            var script =
+                'echo ===== System File Checker =====\n' +
+                'for %%d in (C D E F G) do (\n' +
+                '  if exist "%%d:\\Windows\\System32\\config\\SYSTEM" (\n' +
+                '    echo Scanning %%d:\\Windows ...\n' +
+                '    sfc /scannow /offbootdir=%%d:\\ /offwindir=%%d:\\Windows\n' +
+                '  )\n' +
+                ')\n' +
+                'echo.\n' +
+                'echo ===== Scan complete =====\n' +
+                'pause\n';
+            var tmp = "X:\\Windows\\Temp\\HPIT_sfc.cmd";
+            var f = getFSO().CreateTextFile(tmp, true, false);
+            f.Write(script); f.Close();
+            getShell().Run('cmd.exe /c "' + tmp + '"', 1, false);
+        }
+
+        function runDISM() {
+            if (!window.confirm("Run DISM image repair? This may take a long time.")) return;
+            var script =
+                'echo ===== DISM Repair =====\n' +
+                'for %%d in (C D E F G) do (\n' +
+                '  if exist "%%d:\\Windows\\System32\\config\\SYSTEM" (\n' +
+                '    echo Repairing %%d:\\Windows ...\n' +
+                '    DISM /Image:%%d:\\ /Cleanup-Image /RestoreHealth\n' +
+                '  )\n' +
+                ')\n' +
+                'echo.\n' +
+                'echo ===== DISM complete =====\n' +
+                'pause\n';
+            var tmp = "X:\\Windows\\Temp\\HPIT_dism.cmd";
+            var f = getFSO().CreateTextFile(tmp, true, false);
+            f.Write(script); f.Close();
+            getShell().Run('cmd.exe /c "' + tmp + '"', 1, false);
+        }
+
+        // ===== REGISTRY PASSWORD HELPER =====
+        function listWindowsUsers() {
+            var script =
+                '@echo off\n' +
+                'echo ===== Windows User Accounts =====\n' +
+                'echo.\n' +
+                'for %%d in (C D E F G) do (\n' +
+                '  if exist "%%d:\\Users" (\n' +
+                '    echo [%%d: drive]\n' +
+                '    dir /b /ad "%%d:\\Users" 2>nul\n' +
+                '    echo.\n' +
+                '  )\n' +
+                ')\n' +
+                'echo To reset a password, use the tools in the Tools\\Password folder on this USB.\n' +
+                'echo.\n' +
+                'pause\n';
+            var tmp = "X:\\Windows\\Temp\\HPIT_users.cmd";
+            var f = getFSO().CreateTextFile(tmp, true, false);
+            f.Write(script); f.Close();
+            getShell().Run('cmd.exe /c "' + tmp + '"', 1, false);
+        }
+
+        function enableBuiltinAdmin() {
+            if (!window.confirm("This will attempt to enable the built-in Administrator account on the detected Windows installation. Continue?")) return;
+            var script =
+                '@echo off\n' +
+                'echo ===== Enable Built-in Administrator =====\n' +
+                'echo.\n' +
+                'set "found=0"\n' +
+                'for %%d in (C D E F G) do (\n' +
+                '  if exist "%%d:\\Windows\\System32\\config\\SAM" (\n' +
+                '    echo Found Windows on %%d:\n' +
+                '    echo Loading SAM registry hive...\n' +
+                '    reg load HKLM\\OFFLINE_SAM "%%d:\\Windows\\System32\\config\\SAM" >nul 2>&1\n' +
+                '    if not errorlevel 1 (\n' +
+                '      echo SAM hive loaded successfully.\n' +
+                '      echo.\n' +
+                '      echo Current user accounts:\n' +
+                '      reg query HKLM\\OFFLINE_SAM\\SAM\\Domains\\Account\\Users\\Names 2>nul\n' +
+                '      echo.\n' +
+                '      reg unload HKLM\\OFFLINE_SAM >nul 2>&1\n' +
+                '      echo SAM hive unloaded.\n' +
+                '      set "found=1"\n' +
+                '    ) else (\n' +
+                '      echo Failed to load SAM from %%d:\n' +
+                '    )\n' +
+                '    echo.\n' +
+                '  )\n' +
+                ')\n' +
+                'if "%found%"=="0" echo No Windows installation found.\n' +
+                'echo.\n' +
+                'echo Use NTPWEdit or chntpw from Tools\\Password to reset specific passwords.\n' +
+                'pause\n';
+            var tmp = "X:\\Windows\\Temp\\HPIT_admin.cmd";
+            var f = getFSO().CreateTextFile(tmp, true, false);
+            f.Write(script); f.Close();
+            getShell().Run('cmd.exe /c "' + tmp + '"', 1, false);
+        }
+
+        // ===== NETWORK =====
+        function showNetworkInfo() {
+            getShell().Run('cmd.exe /c ipconfig /all & echo. & echo --- Press any key --- & pause', 1, false);
+        }
+
+        function initWiFi() {
+            var script =
+                '@echo off\n' +
+                'echo ===== Wi-Fi Initialization =====\n' +
+                'echo.\n' +
+                'wpeutil InitializeNetwork\n' +
+                'echo Network stack initialized.\n' +
+                'echo.\n' +
+                'wpeutil EnableFirewall\n' +
+                'echo Firewall enabled.\n' +
+                'echo.\n' +
+                'echo Available wireless networks:\n' +
+                'netsh wlan show networks 2>nul || echo Wi-Fi driver may not be loaded.\n' +
+                'echo.\n' +
+                'echo To connect: netsh wlan connect name="SSID"\n' +
+                'pause\n';
+            var tmp = "X:\\Windows\\Temp\\HPIT_wifi.cmd";
+            var f = getFSO().CreateTextFile(tmp, true, false);
+            f.Write(script); f.Close();
+            getShell().Run('cmd.exe /c "' + tmp + '"', 1, false);
+        }
+
+        function mapNetworkDrive() {
+            var path = window.prompt("Enter network path (e.g. \\\\192.168.1.100\\share):", "");
+            if (!path) return;
+            var letter = window.prompt("Drive letter to map (e.g. Z):", "Z");
+            if (!letter) return;
+            getShell().Run('cmd.exe /c net use ' + letter + ': ' + path + ' & echo. & echo Drive mapped. & pause', 1, false);
+        }
+
+        // ===== ANTIVIRUS LAUNCHER =====
+        function launchAV(toolName) {
+            var searchPaths = ["X:\\Tools\\Antivirus", "E:\\Tools\\Antivirus", "F:\\Tools\\Antivirus",
+                               "G:\\Tools\\Antivirus", "D:\\Tools\\Antivirus"];
+            var exeMap = {
+                "kvrt":   "KVRT.exe",
+                "drweb":  "DrWebCureIt.exe",
+                "msert":  "MSERT.exe"
+            };
+            var exe = exeMap[toolName];
+            if (!exe) { window.alert("Unknown tool: " + toolName); return; }
+
+            for (var i = 0; i < searchPaths.length; i++) {
+                var fullPath = searchPaths[i] + "\\" + exe;
+                if (getFSO().FileExists(fullPath)) {
+                    getShell().Run('"' + fullPath + '"', 1, false);
+                    return;
+                }
+            }
+            window.alert("Could not find " + exe + ".\n\nPlace it in a Tools\\Antivirus folder on this USB or any drive.");
+        }
+
+        // ===== EXTERNAL TOOL LAUNCHER =====
+        function launchTool(subdir, exe) {
+            var bases = ["X:\\Tools", "E:\\Tools", "F:\\Tools", "G:\\Tools", "D:\\Tools"];
+            for (var i = 0; i < bases.length; i++) {
+                var path = bases[i] + "\\" + subdir + "\\" + exe;
+                if (getFSO().FileExists(path)) {
+                    getShell().Run('"' + path + '"', 1, false);
+                    return;
+                }
+                // Also try flat
+                var flat = bases[i] + "\\" + exe;
+                if (getFSO().FileExists(flat)) {
+                    getShell().Run('"' + flat + '"', 1, false);
+                    return;
+                }
+            }
+            window.alert("Could not find " + exe + " in Tools\\" + subdir + ".\n\nAdd it to the USB to enable this feature.");
+        }
+
+        // ===== POWER =====
+        function doPower(action) {
+            var msg = action === "Reboot"
+                ? "Restart this computer now?"
+                : "Shut down this computer now?";
+            if (!window.confirm(msg)) return;
+            getShell().Run("wpeutil " + action, 0, false);
+        }
+
+        // ===== CLOCK =====
+        function updateClock() {
+            var d = new Date();
+            var pad = function(n) { return n < 10 ? "0" + n : n; };
+            var str = pad(d.getDate()) + "/" + pad(d.getMonth()+1) + "/" + d.getFullYear()
+                    + "  " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+            var el = document.getElementById("clock");
+            if (el) el.innerText = str;
+        }
+
+        function initialize() {
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+    </script>
+</head>
+<body onload="initialize()">
+    <div class="shell">
+        <!-- ==================== SIDEBAR ==================== -->
+        <aside class="sidebar">
+            <div class="brand-area">
+                <div class="brand-row">
+                    <div class="brand-icon">HP</div>
+                    <div class="brand-text">
+                        <div class="brand-name">Hoang Phuc IT</div>
+                        <div class="brand-sub">Rescue Toolkit &bull; WinPE x64</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-scroll">
+                <!-- HOME -->
+                <div class="nav-group">
+                    <div class="nav-group-label">Dashboard</div>
+                    <button class="nav-btn active" onclick="showPage('home', this)">
+                        <span class="ico">&#127968;</span> Overview
+                    </button>
+                </div>
+
+                <!-- RESCUE -->
+                <div class="nav-group">
+                    <div class="nav-group-label">Rescue</div>
+                    <button class="nav-btn" onclick="showPage('boot-repair', this)">
+                        <span class="ico">&#128295;</span> Boot Repair
+                    </button>
+                    <button class="nav-btn" onclick="showPage('password', this)">
+                        <span class="ico">&#128273;</span> Password &amp; Admin
+                    </button>
+                    <button class="nav-btn" onclick="showPage('antivirus', this)">
+                        <span class="ico">&#128737;</span> Virus Scan
+                    </button>
+                    <button class="nav-btn" onclick="showPage('recovery', this)">
+                        <span class="ico">&#128190;</span> Data Recovery
+                    </button>
+                </div>
+
+                <!-- DISK & SYSTEM -->
+                <div class="nav-group">
+                    <div class="nav-group-label">Disk &amp; System</div>
+                    <button class="nav-btn" onclick="showPage('storage', this)">
+                        <span class="ico">&#128192;</span> Storage
+                    </button>
+                    <button class="nav-btn" onclick="showPage('backup', this)">
+                        <span class="ico">&#128230;</span> Backup &amp; Clone
+                    </button>
+                    <button class="nav-btn" onclick="showPage('system', this)">
+                        <span class="ico">&#9000;</span> System Tools
+                    </button>
+                </div>
+
+                <!-- NETWORK -->
+                <div class="nav-group">
+                    <div class="nav-group-label">Network</div>
+                    <button class="nav-btn" onclick="showPage('network', this)">
+                        <span class="ico">&#127760;</span> Network
+                    </button>
+                    <button class="nav-btn" onclick="showPage('remote', this)">
+                        <span class="ico">&#128421;</span> Remote Access
+                    </button>
+                </div>
+
+                <!-- POWER -->
+                <div class="nav-group">
+                    <div class="nav-group-label">Power</div>
+                    <button class="nav-btn" onclick="showPage('power', this)">
+                        <span class="ico">&#9211;</span> Power
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <span class="ver">v1.0</span> &bull; HoangPhuc IT Toolkit<br>
+                <span id="clock"></span>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN ==================== -->
+        <main class="main">
+            <!-- TOPBAR -->
+            <div class="topbar">
+                <span class="breadcrumb">HOANG PHUC IT TOOLKIT / WINPE</span>
+                <span class="status-pill">&#9679; WinPE x64 Ready</span>
+            </div>
+
+            <!-- ========== HOME ========== -->
+            <section class="page active" id="home">
+                <h1>Rescue Workspace</h1>
+                <p class="page-desc">
+                    Professional IT rescue environment. Fix boot issues, recover data, 
+                    scan for viruses, reset passwords, and manage disks &mdash; all from a portable USB boot drive.
+                </p>
+
+                <div class="sec-label">Quick Actions</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-teal">&#128295;</div>
+                            <h2>Fix Boot Windows</h2>
+                        </div>
+                        <p>Automatically repair BCD, MBR, and boot partitions for unbootable Windows.</p>
+                        <button class="btn" onclick="fixBootAuto()">Auto repair</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">&#128192;</div>
+                            <h2>Disk Inventory</h2>
+                        </div>
+                        <p>View all detected disks and volumes. Read-only, no changes made.</p>
+                        <button class="btn" onclick="showDiskInfo()">View storage</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-orange">&gt;_</div>
+                            <h2>Command Prompt</h2>
+                        </div>
+                        <p>Open WinPE command shell for manual repair and diagnostics.</p>
+                        <button class="btn" onclick="openCMD()">Open shell</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-red">&#128737;</div>
+                            <h2>Virus Scan</h2>
+                        </div>
+                        <p>Launch Kaspersky VRT, Dr.Web CureIt, or Microsoft Safety Scanner.</p>
+                        <button class="btn" onclick="showPage('antivirus',null)">Go to scan</button>
+                    </article>
+                </div>
+
+                <div class="notice">
+                    <strong>Tip:</strong> Place portable tools in <code>Tools\</code> subfolders on this USB drive. 
+                    The toolkit auto-detects tools from USB drives E: through G: and from the WinPE RAM disk X:.
+                </div>
+            </section>
+
+            <!-- ========== BOOT REPAIR ========== -->
+            <section class="page" id="boot-repair">
+                <h1>Boot Repair</h1>
+                <p class="page-desc">Fix Windows boot issues: missing BCD, corrupted MBR, deleted EFI partition, broken system files.</p>
+
+                <div class="sec-label">Automatic Repair</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-teal">&#128295;</div>
+                            <h2>Auto Fix Boot</h2>
+                        </div>
+                        <p>Scans all drives, runs <code>bcdboot</code>, <code>bootrec /fixmbr</code>, <code>/fixboot</code>, and <code>/rebuildbcd</code> automatically.</p>
+                        <button class="btn" onclick="fixBootAuto()">Run auto repair</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">&#128736;</div>
+                            <h2>System File Checker</h2>
+                        </div>
+                        <p>Scan and repair corrupted Windows system files using <code>sfc /scannow</code> (offline mode).</p>
+                        <button class="btn" onclick="runSFC()">Run SFC</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-purple">&#128230;</div>
+                            <h2>DISM Repair</h2>
+                        </div>
+                        <p>Repair Windows component store with <code>DISM /RestoreHealth</code> (offline mode).</p>
+                        <button class="btn" onclick="runDISM()">Run DISM</button>
+                    </article>
+                </div>
+
+                <div class="sec-label">Manual Tools</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-orange">&gt;_</div>
+                            <h2>Command Prompt</h2>
+                        </div>
+                        <p>Manual access to <code>bcdedit</code>, <code>diskpart</code>, <code>reagentc</code>, and other repair commands.</p>
+                        <button class="btn" onclick="openCMD()">Open shell</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-green">B</div>
+                            <h2>BOOTICE</h2>
+                        </div>
+                        <p>Advanced MBR/PBR editor for manual boot sector repair.</p>
+                        <button class="btn" onclick="launchTool('', 'bootice.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-green">E</div>
+                            <h2>EasyBCD</h2>
+                        </div>
+                        <p>Visual boot menu manager for Windows multi-boot configurations.</p>
+                        <button class="btn" onclick="launchTool('Utilities', 'EasyBCD.exe')">Launch</button>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ========== PASSWORD ========== -->
+            <section class="page" id="password">
+                <h1>Password &amp; Admin</h1>
+                <p class="page-desc">Reset local passwords, enable the built-in Administrator account, and extract saved credentials.</p>
+
+                <div class="sec-label">Account Management</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-teal">&#128100;</div>
+                            <h2>List User Accounts</h2>
+                        </div>
+                        <p>Scan all drives and list Windows user profile folders.</p>
+                        <button class="btn" onclick="listWindowsUsers()">List users</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-orange">&#128273;</div>
+                            <h2>Enable Administrator</h2>
+                        </div>
+                        <p>Load SAM registry hive and inspect accounts. Use NTPWEdit for password reset.</p>
+                        <button class="btn" onclick="enableBuiltinAdmin()">Inspect SAM</button>
+                    </article>
+                </div>
+
+                <div class="sec-label">Password Reset Tools (requires files in Tools\Password\)</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">N</div>
+                            <h2>NTPWEdit</h2>
+                        </div>
+                        <p>GUI tool to reset Windows local account passwords by editing the SAM database.</p>
+                        <button class="btn" onclick="launchTool('Password', 'NTPWEdit.exe')">Launch</button>
+                    </article>
+                </div>
+
+                <div class="sec-label">Credential Recovery (requires files in Tools\Password\NirSoft\)</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-purple">&#128272;</div>
+                            <h2>WebBrowserPassView</h2>
+                        </div>
+                        <p>Extract saved passwords from Chrome, Firefox, Edge browsers.</p>
+                        <button class="btn" onclick="launchTool('Password\\NirSoft', 'WebBrowserPassView.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-purple">&#128246;</div>
+                            <h2>WirelessKeyView</h2>
+                        </div>
+                        <p>Recover saved Wi-Fi passwords from the Windows profile.</p>
+                        <button class="btn" onclick="launchTool('Password\\NirSoft', 'WirelessKeyView.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-yellow">&#128273;</div>
+                            <h2>ProduKey</h2>
+                        </div>
+                        <p>Retrieve Windows and Office product keys from an installed system.</p>
+                        <button class="btn" onclick="launchTool('Password\\NirSoft', 'ProduKey.exe')">Launch</button>
+                    </article>
+                </div>
+
+                <div class="notice warn">
+                    <strong>Domain / Microsoft Account:</strong> Local SAM reset does not affect Microsoft online accounts or Active Directory domain passwords. 
+                    For domain machines, consider creating a temporary local admin or contacting your IT admin.
+                </div>
+            </section>
+
+            <!-- ========== ANTIVIRUS ========== -->
+            <section class="page" id="antivirus">
+                <h1>Virus Scan</h1>
+                <p class="page-desc">Scan an infected Windows drive offline using portable antivirus tools. Place tools in <code>Tools\Antivirus\</code> on this USB.</p>
+
+                <div class="sec-label">Antivirus Tools</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-green">K</div>
+                            <h2>Kaspersky Virus Removal Tool</h2>
+                        </div>
+                        <p>Free portable scanner by Kaspersky. Download from kaspersky.com and place as <code>KVRT.exe</code>.</p>
+                        <button class="btn" onclick="launchAV('kvrt')">Launch KVRT</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-red">D</div>
+                            <h2>Dr.Web CureIt!</h2>
+                        </div>
+                        <p>Free portable scanner by Dr.Web. Download from free.drweb.com and place as <code>DrWebCureIt.exe</code>.</p>
+                        <button class="btn" onclick="launchAV('drweb')">Launch Dr.Web</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">M</div>
+                            <h2>Microsoft Safety Scanner</h2>
+                        </div>
+                        <p>Official Microsoft malware removal tool. Download from aka.ms/MSERT. Valid for 10 days.</p>
+                        <button class="btn" onclick="launchAV('msert')">Launch MSERT</button>
+                    </article>
+                </div>
+
+                <div class="notice">
+                    <strong>How to use:</strong> Download the latest versions of these free tools, place them in <code>Tools\Antivirus\</code> on your USB, 
+                    and update them before each use for the latest virus definitions.
+                </div>
+            </section>
+
+            <!-- ========== DATA RECOVERY ========== -->
+            <section class="page" id="recovery">
+                <h1>Data Recovery</h1>
+                <p class="page-desc">Recover deleted files, lost partitions, and data from damaged drives.</p>
+
+                <div class="sec-label">Recovery Tools (requires files in Tools\Recovery\)</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-teal">T</div>
+                            <h2>TestDisk</h2>
+                        </div>
+                        <p>Recover lost partitions, fix partition tables, rebuild boot sectors. Open source.</p>
+                        <button class="btn" onclick="launchTool('Recovery', 'testdisk_win.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-green">P</div>
+                            <h2>PhotoRec</h2>
+                        </div>
+                        <p>Recover photos, documents, and 480+ file types from damaged media. Open source.</p>
+                        <button class="btn" onclick="launchTool('Recovery', 'photorec_win.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">D</div>
+                            <h2>DMDE</h2>
+                        </div>
+                        <p>Powerful disk editor and data recovery tool. Free edition recovers up to 4000 files.</p>
+                        <button class="btn" onclick="launchTool('Recovery', 'DMDE.exe')">Launch</button>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ========== STORAGE ========== -->
+            <section class="page" id="storage">
+                <h1>Storage</h1>
+                <p class="page-desc">View, partition, and manage disks and volumes.</p>
+
+                <div class="sec-label">Disk Information</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">&#128192;</div>
+                            <h2>Disk &amp; Volume Inventory</h2>
+                        </div>
+                        <p>Read-only DiskPart listing of all detected disks and volumes.</p>
+                        <button class="btn" onclick="showDiskInfo()">View storage</button>
+                    </article>
+                </div>
+
+                <div class="sec-label">Partition Management (requires files in Tools\)</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-teal">M</div>
+                            <h2>MiniTool Partition Wizard</h2>
+                        </div>
+                        <p>Resize, merge, split, convert partitions with a visual GUI.</p>
+                        <button class="btn" onclick="launchTool('Partition', 'partitionwizard.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-green">D</div>
+                            <h2>DiskGenius</h2>
+                        </div>
+                        <p>Advanced disk management: GPT/MBR convert, dynamic disk, partition recovery.</p>
+                        <button class="btn" onclick="launchTool('Partition', 'DiskGenius.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-orange">B</div>
+                            <h2>BOOTICE</h2>
+                        </div>
+                        <p>MBR/PBR editor, BCD editor, disk sector viewer.</p>
+                        <button class="btn" onclick="launchTool('', 'bootice.exe')">Launch</button>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ========== BACKUP ========== -->
+            <section class="page" id="backup">
+                <h1>Backup &amp; Clone</h1>
+                <p class="page-desc">Create disk images, clone drives, and restore backups.</p>
+
+                <div class="sec-label">Backup Tools (requires files in Tools\Backup\)</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">A</div>
+                            <h2>AOMEI Backupper</h2>
+                        </div>
+                        <p>Backup, restore, and clone disks/partitions. Free edition supports most features.</p>
+                        <button class="btn" onclick="launchTool('Backup', 'AOMEIBackupper.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-green">M</div>
+                            <h2>Macrium Reflect</h2>
+                        </div>
+                        <p>Industry-standard disk imaging and cloning tool.</p>
+                        <button class="btn" onclick="launchTool('Backup', 'reflect.exe')">Launch</button>
+                    </article>
+                </div>
+
+                <div class="notice">
+                    <strong>Note:</strong> Download portable or WinPE-compatible versions of these tools and place them in <code>Tools\Backup\</code> on the USB.
+                </div>
+            </section>
+
+            <!-- ========== SYSTEM TOOLS ========== -->
+            <section class="page" id="system">
+                <h1>System Tools</h1>
+                <p class="page-desc">Built-in diagnostics, registry editor, and hardware information.</p>
+
+                <div class="sec-label">Built-in WinPE Tools</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-orange">&gt;_</div>
+                            <h2>Command Prompt</h2>
+                        </div>
+                        <p>Full WinPE command shell with access to all built-in utilities.</p>
+                        <button class="btn" onclick="openCMD()">Open shell</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-purple">R</div>
+                            <h2>Registry Editor</h2>
+                        </div>
+                        <p>Open <code>regedit.exe</code> to load and edit offline registry hives.</p>
+                        <button class="btn" onclick="getShell().Run('regedit.exe',1,false)">Launch regedit</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">N</div>
+                            <h2>Notepad</h2>
+                        </div>
+                        <p>Simple text editor for viewing logs and config files.</p>
+                        <button class="btn" onclick="getShell().Run('notepad.exe',1,false)">Launch</button>
+                    </article>
+                </div>
+
+                <div class="sec-label">Hardware Info (requires files in Tools\Utilities\)</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-teal">H</div>
+                            <h2>HWiNFO</h2>
+                        </div>
+                        <p>Detailed system hardware information and diagnostics.</p>
+                        <button class="btn" onclick="launchTool('Utilities', 'HWiNFO64.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-green">C</div>
+                            <h2>CPU-Z</h2>
+                        </div>
+                        <p>CPU, memory, and motherboard information.</p>
+                        <button class="btn" onclick="launchTool('Utilities', 'cpuz_x64.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">&#128190;</div>
+                            <h2>CrystalDiskInfo</h2>
+                        </div>
+                        <p>HDD/SSD health status, S.M.A.R.T. data, and temperature monitoring.</p>
+                        <button class="btn" onclick="launchTool('Utilities', 'DiskInfo64.exe')">Launch</button>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ========== NETWORK ========== -->
+            <section class="page" id="network">
+                <h1>Network</h1>
+                <p class="page-desc">Initialize network, connect Wi-Fi, map drives, and use network utilities.</p>
+
+                <div class="sec-label">Connection</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-teal">&#128246;</div>
+                            <h2>Initialize Wi-Fi</h2>
+                        </div>
+                        <p>Start WinPE network stack and scan for available wireless networks.</p>
+                        <button class="btn" onclick="initWiFi()">Init network</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">IP</div>
+                            <h2>Network Info</h2>
+                        </div>
+                        <p>Show IP configuration with <code>ipconfig /all</code>.</p>
+                        <button class="btn" onclick="showNetworkInfo()">View IP config</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-orange">&#128194;</div>
+                            <h2>Map Network Drive</h2>
+                        </div>
+                        <p>Connect to a network share (SMB/CIFS) and assign a drive letter.</p>
+                        <button class="btn" onclick="mapNetworkDrive()">Map drive</button>
+                    </article>
+                </div>
+
+                <div class="sec-label">Network Tools (requires files in Tools\Network\)</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-green">F</div>
+                            <h2>FileZilla</h2>
+                        </div>
+                        <p>FTP/SFTP client for file transfers.</p>
+                        <button class="btn" onclick="launchTool('Network', 'filezilla.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-purple">i</div>
+                            <h2>iperf3</h2>
+                        </div>
+                        <p>Network bandwidth measurement tool.</p>
+                        <button class="btn" onclick="launchTool('Network', 'iperf3.exe')">Launch in CMD</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-yellow">P</div>
+                            <h2>Tiny PXE Server</h2>
+                        </div>
+                        <p>Lightweight PXE/TFTP/DHCP server for network boot.</p>
+                        <button class="btn" onclick="launchTool('Network', 'TinyPXE.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">S</div>
+                            <h2>PuTTY</h2>
+                        </div>
+                        <p>SSH and Telnet client for remote server access.</p>
+                        <button class="btn" onclick="launchTool('Network', 'putty.exe')">Launch</button>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ========== REMOTE ACCESS ========== -->
+            <section class="page" id="remote">
+                <h1>Remote Access</h1>
+                <p class="page-desc">Control this PC remotely or provide remote support. Place tools in <code>Tools\Remote\</code>.</p>
+
+                <div class="sec-label">Remote Desktop Tools</div>
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-teal">R</div>
+                            <h2>RustDesk</h2>
+                        </div>
+                        <p>Open-source remote desktop. Self-hosted or public relay.</p>
+                        <button class="btn" onclick="launchTool('Remote', 'rustdesk.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-blue">U</div>
+                            <h2>UltraViewer</h2>
+                        </div>
+                        <p>Vietnamese remote desktop app. Free for personal use.</p>
+                        <button class="btn" onclick="launchTool('Remote', 'UltraViewer.exe')">Launch</button>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <div class="card-ico ico-orange">T</div>
+                            <h2>TeamViewer</h2>
+                        </div>
+                        <p>Popular remote support tool. Free for personal use.</p>
+                        <button class="btn" onclick="launchTool('Remote', 'TeamViewer.exe')">Launch</button>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ========== POWER ========== -->
+            <section class="page" id="power">
+                <h1>Power</h1>
+                <p class="page-desc">Restart or shut down this recovery environment.</p>
+
+                <div class="power-row">
+                    <div class="power-card" onclick="doPower('Reboot')">
+                        <div class="pw-ico">&#128260;</div>
+                        <h3>Restart</h3>
+                        <p>Reboot the computer</p>
+                    </div>
+                    <div class="power-card" onclick="doPower('Shutdown')">
+                        <div class="pw-ico">&#9211;</div>
+                        <h3>Shut Down</h3>
+                        <p>Power off the computer</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</body>
+</html>

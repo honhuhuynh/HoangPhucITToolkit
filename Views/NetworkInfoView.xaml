@@ -291,6 +291,28 @@
                     </StackPanel>
                 </materialDesign:Card>
 
+                <!-- LAN Bandwidth & Link Speed Test -->
+                <materialDesign:Card Margin="0,0,0,16" Padding="16" UniformCornerRadius="8">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <materialDesign:PackIcon Kind="LanConnect" Width="20" Height="20" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                            <TextBlock Text="Đo băng thông mạng nội bộ (LAN Bandwidth &amp; Link Speed)" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" Margin="8,0,0,0" FontWeight="Bold"/>
+                        </StackPanel>
+                        <TextBlock Text="Kiểm tra tốc độ dây/cổng (1 Gbps vs 100 Mbps), độ trễ và tốc độ truyền tải thực tế tới Server hoặc máy khác trong LAN." Foreground="{DynamicResource MaterialDesignBodyLight}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBox materialDesign:HintAssist.Hint="IP hoặc Đường dẫn Share đích (vd: 192.168.20.20 hoặc \\192.168.20.20\ProjectHP)" Text="{Binding LanBandwidthTarget}" Width="380" Style="{StaticResource MaterialDesignOutlinedTextBox}"/>
+                            <Button Command="{Binding MeasureLanBandwidthCommand}" Margin="16,0,0,0" Style="{StaticResource MaterialDesignRaisedButton}" Background="#0284C7" BorderBrush="#0284C7">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Speedometer" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Đo băng thông LAN" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                            <ProgressBar IsIndeterminate="True" Width="50" Margin="16,0,0,0" Visibility="{Binding IsLanBandwidthRunning, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        </StackPanel>
+                        <TextBox Text="{Binding LanBandwidthOutput}" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" AcceptsReturn="True" Height="160" VerticalScrollBarVisibility="Auto" Padding="8" Background="{DynamicResource MaterialDesignDarkBackground}" Foreground="{DynamicResource MaterialDesignDarkForeground}"/>
+                    </StackPanel>
+                </materialDesign:Card>
+
                 <!-- Utility Commands -->
                 <materialDesign:Card Padding="16" UniformCornerRadius="8">
                     <StackPanel>
@@ -398,6 +420,12 @@
                                         <StackPanel Orientation="Horizontal">
                                             <materialDesign:PackIcon Kind="Search" VerticalAlignment="Center"/>
                                             <TextBlock Text="Quét Port" Margin="4,0,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding OpenSmbUnlockWindowCommand}" Margin="10,0,0,0" Style="{StaticResource MaterialDesignOutlinedButton}" ToolTip="Mở công cụ sửa lỗi cổng 445 (SMB) &amp; Chia sẻ File">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="FolderNetworkOutline" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Mở khóa Port 445..." Margin="4,0,0,0"/>
                                         </StackPanel>
                                     </Button>
                                     <ProgressBar IsIndeterminate="True" Width="40" Margin="16,0,0,0" Visibility="{Binding IsScanPortRunning, Converter={StaticResource BooleanToVisibilityConverter}}"/>

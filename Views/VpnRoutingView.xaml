@@ -12,12 +12,11 @@
         </Grid.RowDefinitions>
 
         <!-- Tiêu đề -->
-        <TextBlock Grid.Row="0" Text="Định tuyến VPN (Static Routing)" Style="{StaticResource MaterialDesignHeadline4TextBlock}" Margin="0,0,0,24" />
+        <TextBlock Grid.Row="0" Text="Định tuyến VPN (Static Routing)" Style="{StaticResource MaterialDesignHeadline4TextBlock}" Margin="0,0,0,14" />
 
-        <materialDesign:Card Grid.Row="1" Margin="0,0,0,16" Padding="24" Background="#1E293B" UniformCornerRadius="8">
+        <materialDesign:Card Grid.Row="1" Margin="0,0,0,8" Padding="18" Background="#1E293B" UniformCornerRadius="8">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -25,33 +24,38 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="Cấu hình nhanh định tuyến cho VPN/Revit Server" Style="{StaticResource MaterialDesignHeadline6TextBlock}" Margin="0,0,0,8" />
-                <TextBlock Grid.Row="1" Text="Tự động dò tìm mạng LAN Công ty và thêm định tuyến." Foreground="{DynamicResource MaterialDesignBodyLight}" Margin="0,0,0,24" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="0" Text="Cấu hình nhanh định tuyến cho VPN/Revit Server" Style="{StaticResource MaterialDesignHeadline6TextBlock}" Margin="0,0,0,4" />
+                <TextBlock Grid.Row="1" Text="Tự động dò tìm mạng LAN Công ty và thêm định tuyến." Foreground="{DynamicResource MaterialDesignBodyLight}" Margin="0,0,0,14" TextWrapping="Wrap" />
 
-                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,24">
-                    <TextBox Text="{Binding TargetIp}" materialDesign:HintAssist.Hint="Địa chỉ IP Đích" Style="{StaticResource MaterialDesignFloatingHintTextBox}" Width="200" Margin="0,0,24,0" FontSize="16" />
-                    <TextBox Text="{Binding SubnetMask}" materialDesign:HintAssist.Hint="Subnet Mask" Style="{StaticResource MaterialDesignFloatingHintTextBox}" Width="200" Margin="0,0,32,0" FontSize="16" />
-                    <Button Command="{Binding LoadRoutesCommand}" Content="Tải danh sách Route" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,16,0" />
-                    <Button Command="{Binding AddRouteCommand}" Content="Thêm Định tuyến" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,16,0" Background="Teal" BorderBrush="Teal" />
-                    <Button Command="{Binding DeleteRouteCommand}" Content="Xoá Route (Gỡ định tuyến)" Style="{StaticResource MaterialDesignOutlinedButton}" Foreground="#EF4444" BorderBrush="#EF4444" />
-                </StackPanel>
+                <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBox Text="{Binding TargetIp}" materialDesign:HintAssist.Hint="Địa chỉ IP Đích" Style="{StaticResource MaterialDesignFloatingHintTextBox}" Width="180" Margin="0,0,16,8" FontSize="16" />
+                    <TextBox Text="{Binding SubnetMask}" materialDesign:HintAssist.Hint="Subnet Mask" Style="{StaticResource MaterialDesignFloatingHintTextBox}" Width="170" Margin="0,0,20,8" FontSize="16" />
+                    <Button Command="{Binding LoadRoutesCommand}" Content="Tải danh sách Route" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,12,8" />
+                    <Button Command="{Binding AddRouteCommand}" Content="Thêm Định tuyến" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,12,8" Background="Teal" BorderBrush="Teal" />
+                    <Button Command="{Binding AddCompanyRoutesCommand}" Content="Thêm nhanh Route LAN (.20)" ToolTip="Thêm vĩnh viễn 192.168.20.0/24 qua Gateway LAN (metric 1)" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,12,8" Background="#2563EB" BorderBrush="#2563EB" />
+                    <Button Command="{Binding DeleteRouteCommand}" Content="Xoá Route (Gỡ định tuyến)" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,16,8" Foreground="#EF4444" BorderBrush="#EF4444" />
+                    <TextBox Text="{Binding CheckPortIp}" materialDesign:HintAssist.Hint="IP kiểm tra Port 445" Style="{StaticResource MaterialDesignFloatingHintTextBox}" Width="170" Margin="0,0,12,8" FontSize="16" />
+                    <Button Command="{Binding CheckPort445Command}" Content="Kiểm tra Port 445" ToolTip="Chạy TcpClient timeout 1.5s và Test-NetConnection -Port 445" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,0,8" Background="#D97706" BorderBrush="#D97706" />
+                </WrapPanel>
 
-                <DataGrid Grid.Row="3" GridLinesVisibility="All" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding RouteList}" SelectedItem="{Binding SelectedRoute}"
-                          AutoGenerateColumns="False" IsReadOnly="True" Height="200" Margin="0,0,0,24"
+                <DataGrid Grid.Row="3" GridLinesVisibility="All" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ItemsSource="{Binding RouteList}" SelectedItem="{Binding SelectedRoute, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          AutoGenerateColumns="False" IsReadOnly="True" Height="190" Margin="0,0,0,14"
                           CanUserAddRows="False" SelectionMode="Single"
                           materialDesign:DataGridAssist.CellPadding="8,4"
                           materialDesign:DataGridAssist.ColumnHeaderPadding="8,4">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Đích đến (Network)" Binding="{Binding NetworkDestination}" Width="150"/>
+                        <DataGridTextColumn Header="Đích đến (Network)" Binding="{Binding NetworkDestination}" Width="150" FontWeight="SemiBold"/>
                         <DataGridTextColumn Header="Subnet Mask" Binding="{Binding Netmask}" Width="120"/>
                         <DataGridTextColumn Header="Gateway" Binding="{Binding Gateway}" Width="120"/>
-                        <DataGridTextColumn Header="Loại" Binding="{Binding Type}" Width="80"/>
+                        <DataGridTextColumn Header="Loại" Binding="{Binding Type}" Width="85"/>
+                        <!-- Cột giải thích ý nghĩa từng Route -->
+                        <DataGridTextColumn Header="Ý nghĩa / Giải thích chức năng" Binding="{Binding Description}" Width="*" Foreground="#38BDF8"/>
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <Border Grid.Row="4" Background="#0F172A" CornerRadius="8" Padding="16" BorderBrush="#334155" BorderThickness="1">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <TextBlock Text="{Binding LogOutput}" FontFamily="Consolas" Foreground="#10B981" TextWrapping="Wrap" />
+                <Border Grid.Row="4" Background="#0F172A" CornerRadius="8" Padding="14" BorderBrush="#334155" BorderThickness="1" MinHeight="150">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                        <TextBox Text="{Binding LogOutput, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" FontFamily="Consolas" FontSize="13.5" Foreground="#10B981" TextWrapping="Wrap" VerticalScrollBarVisibility="Disabled" />
                     </ScrollViewer>
                 </Border>
             </Grid>
