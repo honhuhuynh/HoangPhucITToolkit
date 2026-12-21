@@ -25,6 +25,7 @@ namespace HoangPhucITToolkit.Services
             results.Add(CheckSuspiciousFolders());
             results.Add(CheckSuspiciousTasks());
             results.Add(CheckRegistryNoGenTicket());
+            results.Add(CheckHostsFile());
 
             return results;
         }
@@ -213,15 +214,118 @@ namespace HoangPhucITToolkit.Services
             return result;
         }
 
-    
+        private CrackCheckResultModel CheckHostsFile()
+        {
+            var result = new CrackCheckResultModel { Id = 8, Name = "Hosts File", IsClean = true, Details = "Không phát hiện chặn máy chủ bản quyền Microsoft." };
+            try
+            {
+                var hostsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"drivers\etc\hosts");
+                if (File.Exists(hostsPath))
+                {
+                    var content = File.ReadAllText(hostsPath);
+                    if (content.Contains("activation.sls.microsoft.com", StringComparison.OrdinalIgnoreCase) ||
+                        content.Contains("kms.core.windows.net", StringComparison.OrdinalIgnoreCase))
+                    {
+                        result.IsClean = false;
+                        result.Details = "Phát hiện file Hosts đã bị sửa để chặn kết nối đến máy chủ Microsoft.";
+                    }
+                }
+            }
+            catch { }
+            return result;
+        }
+
         public async Task CleanTracesAsync()
         {
             await Task.Run(() =>
             {
+                // TƯƠNG ỨNG MỤC 2: Dọn dẹp PowerShell History (MAS/HWID) và Xóa Ticket bản quyền lậu
                 try
                 {
-                    string psHistory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt");
-                    if (File.Exists(psHistory)) File.Delete(psHistory);
+                    var historyFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt");
+                    if (File.Exists(historyFile)) File.WriteAllText(historyFile, string.Empty);
+                    
+                    // Xóa các file ticket của ClipSVC (thường dùng trong MAS HWID hoặc KMS38)
+                    var ticketPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Microsoft\Windows\ClipSVC\GenuineTicket");
+                    if (Directory.Exists(ticketPath))
+                    {
+                        foreach (var file in Directory.GetFiles(ticketPath)) File.Delete(file);
+                    }
+                }
+                catch { }
+
+                // TƯƠNG ỨNG MỤC 7: Xóa khóa Registry NoGenTicket
+                try
+                {
+                    using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows NT\CurrentVersion\Software Protection Platform", writable: true);
+                    if (key != null && key.GetValue("NoGenTicket") != null) key.DeleteValue("NoGenTicket");
+                }
+                catch { }
+
+                // TƯƠNG ỨNG MỤC 1 & 4: Xóa Key lậu, Xóa KMS Server, Xóa Key trong Registry (slmgr /upk, /cpky, /ckms)
+                try
+                {
+                    var slmgrPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "slmgr.vbs");
+                    var commands = new[] { "/upk", "/cpky", "/ckms" }; // upk: gỡ key, cpky: xóa key khỏi registry, ckms: xóa KMS server
+                    foreach (var cmd in commands)
+                    {
+                        using var process = Process.Start(new ProcessStartInfo { FileName = "cscript.exe", Arguments = $@"//Nologo ""{slmgrPath}"" {cmd}", UseShellExecute = false, CreateNoWindow = true });
+                        process?.WaitForExit();
+                    }
+                }
+                catch { }
+
+                // TƯƠNG ỨNG MỤC 6: Xóa các Task ảo (Scheduled Tasks)
+                try
+                {
+                    var tasksToDelete = new[] { "AutoKMS", "KMSAuto", "KMSPico", "SppExtComObj", "OSPP" };
+                    foreach (var task in tasksToDelete)
+                    {
+                        using var process = Process.Start(new ProcessStartInfo { FileName = "schtasks", Arguments = $"/delete /tn \"{task}\" /f", UseShellExecute = false, CreateNoWindow = true });
+                        process?.WaitForExit();
+                    }
+                }
+                catch { }
+
+                // TƯƠNG ỨNG MỤC 5: Xóa các thư mục và file crack
+                try
+                {
+                    var pathsToDelete = new[]
+                    {
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "KMSpico"),
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "KMSpico"),
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "KMSAuto"),
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "SECOH-QAD.dll"),
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "SppExtComObjHook.dll")
+                    };
+                    foreach (var path in pathsToDelete)
+                    {
+                        if (Directory.Exists(path)) Directory.Delete(path, true);
+                        else if (File.Exists(path)) File.Delete(path);
+                    }
+                }
+                catch { }
+
+                // TƯƠNG ỨNG MỤC 8: Khôi phục file Hosts
+                try
+                {
+                    var hostsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"drivers\etc\hosts");
+                    if (File.Exists(hostsPath))
+                    {
+                        var lines = File.ReadAllLines(hostsPath);
+                        var cleanLines = lines.Where(l => !l.Contains("activation.sls.microsoft.com", StringComparison.OrdinalIgnoreCase) && 
+                                                          !l.Contains("kms.core.windows.net", StringComparison.OrdinalIgnoreCase)).ToList();
+                        if (lines.Length != cleanLines.Count) File.WriteAllLines(hostsPath, cleanLines);
+                    }
+                }
+                catch { }
+
+                // TƯƠNG ỨNG MỤC 3: Rearm lại trạng thái bản quyền (Reset lại Windows Activation state)
+                try
+                {
+                    var slmgrPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "slmgr.vbs");
+                    using var process = Process.Start(new ProcessStartInfo { FileName = "cscript.exe", Arguments = $@"//Nologo ""{slmgrPath}"" /rearm", UseShellExecute = false, CreateNoWindow = true });
+                    process?.WaitForExit();
                 }
                 catch { }
             });

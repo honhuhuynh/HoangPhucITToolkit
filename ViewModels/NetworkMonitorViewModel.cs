@@ -1,4 +1,3 @@
-using HoangPhucITToolkit.Models;
 using Prism.Commands;
 using Prism.Mvvm;
 using System;
@@ -44,28 +43,11 @@ namespace HoangPhucITToolkit.ViewModels
         private string _activeAdapterName = "Đang tìm...";
         public string ActiveAdapterName { get => _activeAdapterName; set => SetProperty(ref _activeAdapterName, value); }
 
-        private NetworkAdapterItem? _selectedAdapter;
-        public NetworkAdapterItem? SelectedAdapter
-        {
-            get => _selectedAdapter;
-            set
-            {
-                if (SetProperty(ref _selectedAdapter, value))
-                {
-                    OnSelectedAdapterChanged();
-                }
-            }
-        }
-
         private bool _isAlerting = false;
         public bool IsAlerting { get => _isAlerting; set => SetProperty(ref _isAlerting, value); }
 
         public DelegateCommand StartMonitoringCommand { get; }
         public DelegateCommand StopMonitoringCommand { get; }
-        public DelegateCommand RefreshAdaptersCommand { get; }
-
-        // Danh sách các card mạng cho ComboBox
-        public ObservableCollection<NetworkAdapterItem> AvailableAdapters { get; } = new();
 
         // Data arrays for the view to render
         public ObservableCollection<int> PingHistory { get; } = new();
@@ -87,8 +69,7 @@ namespace HoangPhucITToolkit.ViewModels
                 .ObservesProperty(() => IsMonitoring);
             StopMonitoringCommand = new DelegateCommand(StopMonitoring, () => IsMonitoring)
                 .ObservesProperty(() => IsMonitoring);
-            RefreshAdaptersCommand = new DelegateCommand(LoadAdapters);
-
+                
             // Initialize with zeroes
             for (int i = 0; i < _maxHistory; i++)
             {
@@ -96,134 +77,16 @@ namespace HoangPhucITToolkit.ViewModels
                 TrafficDownHistory.Add(0);
                 TrafficUpHistory.Add(0);
             }
-
-            // Quét và tải danh sách card mạng ban đầu
-            LoadAdapters();
-        }
-
-        public void LoadAdapters()
-        {
-            try
-            {
-                var interfaces = NetworkInterface.GetAllNetworkInterfaces();
-                string[] virtualKeywords = { "VMware", "Virtual", "Hyper-V", "Loopback", "TAP", "TUN" };
-
-                var candidates = interfaces
-                    .Where(nic => nic.OperationalStatus == OperationalStatus.Up &&
-                                  nic.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-                    .Select(nic =>
-                    {
-                        var ipProps = nic.GetIPProperties();
-                        var ipv4Info = ipProps.UnicastAddresses.FirstOrDefault(u =>
-                            u.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
-                            !u.Address.ToString().StartsWith("127."));
-
-                        string ip = ipv4Info?.Address.ToString() ?? "";
-                        bool hasGateway = ipProps.GatewayAddresses.Any(g =>
-                            g.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
-                            !g.Address.ToString().Equals("0.0.0.0"));
-
-                        bool isVirtual = virtualKeywords.Any(kw =>
-                            nic.Description.Contains(kw, StringComparison.OrdinalIgnoreCase) ||
-                            nic.Name.Contains(kw, StringComparison.OrdinalIgnoreCase));
-
-                        string display = string.IsNullOrWhiteSpace(ip)
-                            ? $"{nic.Name} ({nic.Description})"
-                            : $"{nic.Name} - {ip} ({nic.Description})";
-
-                        int priority = 0;
-                        if (!isVirtual && hasGateway && !string.IsNullOrWhiteSpace(ip)) priority = 4;
-                        else if (!isVirtual && !string.IsNullOrWhiteSpace(ip)) priority = 3;
-                        else if (hasGateway && !string.IsNullOrWhiteSpace(ip)) priority = 2;
-                        else if (!string.IsNullOrWhiteSpace(ip)) priority = 1;
-
-                        return new
-                        {
-                            Item = new NetworkAdapterItem
-                            {
-                                Interface = nic,
-                                Name = nic.Name,
-                                Description = nic.Description,
-                                IpAddress = ip,
-                                DisplayName = display
-                            },
-                            Priority = priority
-                        };
-                    })
-                    .OrderByDescending(x => x.Priority)
-                    .ThenBy(x => x.Item.Name)
-                    .Select(x => x.Item)
-                    .ToList();
-
-                var currentSelectedId = SelectedAdapter?.Id;
-
-                AvailableAdapters.Clear();
-                foreach (var item in candidates)
-                {
-                    AvailableAdapters.Add(item);
-                }
-
-                if (!string.IsNullOrEmpty(currentSelectedId))
-                {
-                    SelectedAdapter = AvailableAdapters.FirstOrDefault(a => a.Id == currentSelectedId)
-                                      ?? AvailableAdapters.FirstOrDefault();
-                }
-                else
-                {
-                    SelectedAdapter = AvailableAdapters.FirstOrDefault();
-                }
-
-                if (SelectedAdapter == null)
-                {
-                    ActiveAdapterName = "Không tìm thấy kết nối mạng";
-                }
-            }
-            catch (Exception)
-            {
-                ActiveAdapterName = "Lỗi quét card mạng";
-            }
-        }
-
-        private void OnSelectedAdapterChanged()
-        {
-            if (_selectedAdapter != null && _selectedAdapter.Interface != null)
-            {
-                _activeNic = _selectedAdapter.Interface;
-                ActiveAdapterName = _selectedAdapter.Name;
-                try
-                {
-                    var stats = _activeNic.GetIPv4Statistics();
-                    _lastBytesReceived = stats.BytesReceived;
-                    _lastBytesSent = stats.BytesSent;
-                }
-                catch
-                {
-                    _lastBytesReceived = 0;
-                    _lastBytesSent = 0;
-                }
-                CurrentDownSpeed = "0.00 MB/s";
-                CurrentUpSpeed = "0.00 MB/s";
-            }
-            else
-            {
-                _activeNic = null;
-                ActiveAdapterName = "Chưa chọn card mạng";
-                _lastBytesReceived = 0;
-                _lastBytesSent = 0;
-            }
         }
 
         private void StartMonitoring()
         {
             if (string.IsNullOrWhiteSpace(PingTarget)) return;
 
-            if (_selectedAdapter == null || _activeNic == null)
-            {
-                LoadAdapters();
-            }
-
             IsMonitoring = true;
             _cts = new CancellationTokenSource();
+            
+            FindActiveNetworkAdapter();
 
             Task.Run(() => MonitoringLoop(_cts.Token), _cts.Token);
         }
@@ -235,10 +98,41 @@ namespace HoangPhucITToolkit.ViewModels
             IsAlerting = false;
         }
 
+        private void FindActiveNetworkAdapter()
+        {
+            var interfaces = NetworkInterface.GetAllNetworkInterfaces();
+            
+            // Tìm adapter có cấu hình Gateway (thường là mạng chính ra Internet)
+            _activeNic = interfaces.FirstOrDefault(nic => 
+                nic.OperationalStatus == OperationalStatus.Up && 
+                nic.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
+                nic.GetIPProperties().GatewayAddresses.Count > 0);
+
+            // Fallback: nếu không tìm thấy (ví dụ một số VPN), chọn adapter có lưu lượng nhận lớn nhất
+            if (_activeNic == null)
+            {
+                _activeNic = interfaces
+                    .Where(nic => nic.OperationalStatus == OperationalStatus.Up && nic.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+                    .OrderByDescending(nic => nic.GetIPv4Statistics().BytesReceived)
+                    .FirstOrDefault();
+            }
+
+            if (_activeNic != null)
+            {
+                ActiveAdapterName = _activeNic.Name;
+                _lastBytesReceived = _activeNic.GetIPv4Statistics().BytesReceived;
+                _lastBytesSent = _activeNic.GetIPv4Statistics().BytesSent;
+            }
+            else
+            {
+                ActiveAdapterName = "Không tìm thấy kết nối mạng";
+            }
+        }
+
         private async Task MonitoringLoop(CancellationToken token)
         {
             using var ping = new Ping();
-
+            
             while (!token.IsCancellationRequested)
             {
                 try
@@ -258,32 +152,23 @@ namespace HoangPhucITToolkit.ViewModels
                     // 2. Traffic
                     double mbpsDown = 0;
                     double mbpsUp = 0;
-                    var nic = _activeNic;
-                    if (nic != null)
+                    if (_activeNic != null)
                     {
-                        try
-                        {
-                            var stats = nic.GetIPv4Statistics();
-                            long currentReceived = stats.BytesReceived;
-                            long currentSent = stats.BytesSent;
+                        var stats = _activeNic.GetIPv4Statistics();
+                        long currentReceived = stats.BytesReceived;
+                        long currentSent = stats.BytesSent;
 
-                            if (_lastBytesReceived > 0 && currentReceived >= _lastBytesReceived)
-                            {
-                                mbpsDown = (currentReceived - _lastBytesReceived) / 1024.0 / 1024.0;
-                            }
-                            if (_lastBytesSent > 0 && currentSent >= _lastBytesSent)
-                            {
-                                mbpsUp = (currentSent - _lastBytesSent) / 1024.0 / 1024.0;
-                            }
-
-                            _lastBytesReceived = currentReceived;
-                            _lastBytesSent = currentSent;
-                        }
-                        catch
+                        if (currentReceived >= _lastBytesReceived)
                         {
-                            _lastBytesReceived = 0;
-                            _lastBytesSent = 0;
+                            mbpsDown = (currentReceived - _lastBytesReceived) / 1024.0 / 1024.0;
                         }
+                        if (currentSent >= _lastBytesSent)
+                        {
+                            mbpsUp = (currentSent - _lastBytesSent) / 1024.0 / 1024.0;
+                        }
+
+                        _lastBytesReceived = currentReceived;
+                        _lastBytesSent = currentSent;
                     }
 
                     // 3. Update UI Collections
@@ -316,9 +201,9 @@ namespace HoangPhucITToolkit.ViewModels
             var validPings = PingHistory.Where(p => p >= 0).ToList();
             int totalPings = PingHistory.Count(p => p != 0); // Ignore initial zeroes
             if (totalPings == 0) totalPings = 1;
-
+            
             int lostPings = PingHistory.Count(p => p == -1);
-
+            
             if (validPings.Any())
             {
                 AvgLatency = $"{(int)validPings.Average()} ms";
